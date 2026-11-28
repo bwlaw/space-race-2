@@ -24,7 +24,18 @@ export function countryFromCode(code?: string | null): Country | null {
 /** Launch Library writes placeholders like "Group TBD?" until the batch number is known. */
 export const cleanMission = (name: string) => name.replace(/\s+(TBD|TBC)\??$/i, '').trim() || 'Mission';
 
+/** People on board: a named crew, a human-spaceflight mission, or a known crewed spacecraft. */
+const CREWED_NAMES = /shenzhou|crew dragon|\bcrew-\d|soyuz ms|starliner|orion|artemis (ii|iii|iv|v)\b|axiom|\bax-\d|polaris|mengzhou/i;
+function isCrewed(l: RawLaunch): boolean {
+  if ((l.rocket?.spacecraft_stage?.launch_crew?.length ?? 0) > 0) return true;
+  if (/human/i.test(l.mission?.type ?? '')) return true;
+  const text = `${l.name ?? ''} ${l.mission?.name ?? ''} ${l.rocket?.spacecraft_stage?.spacecraft?.spacecraft_config?.name ?? ''}`;
+  return CREWED_NAMES.test(text) && !/uncrewed|cargo/i.test(text);
+}
+
 type BaseLaunch = {
+  /** Whether people are on board, as far as the data shows. */
+  crewed?: boolean;
   id: string;
   rocket: string;
   mission: string;
@@ -59,9 +70,10 @@ type RawLaunch = {
   id: string;
   net: string;
   status?: { abbrev?: string };
-  rocket?: { configuration?: { name?: string } };
+  rocket?: { configuration?: { name?: string }; spacecraft_stage?: { launch_crew?: unknown[]; spacecraft?: { spacecraft_config?: { name?: string } } } | null };
   launch_service_provider?: { name?: string; abbrev?: string };
-  mission?: { name?: string; vid_urls?: { url?: string }[] } | null;
+  mission?: { name?: string; type?: string; vid_urls?: { url?: string }[] } | null;
+  name?: string;
   vid_urls?: { url?: string }[];
   pad?: { name?: string; country?: { alpha_3_code?: string }; location?: { name?: string; country?: { alpha_3_code?: string } } };
 };
@@ -82,6 +94,7 @@ function toLaunches(raw: unknown): WorldLaunch[] {
       status: l.status?.abbrev ?? 'TBD',
       stream: video ?? page,
       streamIsLive: !!video,
+      crewed: isCrewed(l),
       code,
       country: countryFromCode(code),
     };

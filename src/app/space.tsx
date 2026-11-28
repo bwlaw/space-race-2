@@ -13,7 +13,7 @@ import { C } from '@/constants/theme';
 import type { Country } from '@/data/countries';
 import type { Station } from '@/data/crew';
 import { STATIONS } from '@/data/places';
-import { CREWED_URL, dockedUrl, EXPEDITIONS_URL, parseAllLaunches, parseDocked, parseExpeditions, relative } from '@/lib/ll2';
+import { CREWED_URL, dockedUrl, type WorldLaunch, EXPEDITIONS_URL, parseAllLaunches, parseDocked, parseExpeditions, relative, UPCOMING_URL } from '@/lib/ll2';
 import { HOUR, useRemote } from '@/lib/remote';
 import { dateTime } from '@/lib/time';
 import { fixAt, parseTle, satrecFrom, TLE_URLS } from '@/lib/stations';
@@ -40,6 +40,8 @@ export default function SpaceScreen() {
   const [dockUrl] = useState(() => dockedUrl());
   const docked = useRemote('ll2-docked', dockUrl, HOUR, parseDocked);
   const crewed = useRemote('ll2-crewed', CREWED_URL, HOUR, parseAllLaunches);
+  // The Launch screen's list (same cache) also catches crewed flights the filtered query misses.
+  const upcomingAll = useRemote('ll2-upcoming-v3', UPCOMING_URL, 30 * 60 * 1000, parseAllLaunches);
 
   const { data, state } = useRemote('ll2-crew', EXPEDITIONS_URL, HOUR, parseExpeditions);
   const [now] = useState(() => Date.now());
@@ -72,7 +74,12 @@ export default function SpaceScreen() {
     setOpen(0);
   };
   const craft = docked.data ?? [];
-  const nextCrewed = (crewed.data ?? []).filter((l) => l.net > now - 3600000).sort((a, b) => a.net - b.net);
+  const nextCrewed = useMemo(() => {
+    const byId = new Map<string, WorldLaunch>();
+    for (const l of crewed.data ?? []) byId.set(l.id, l);
+    for (const l of upcomingAll.data ?? []) if (l.crewed) byId.set(l.id, l);
+    return [...byId.values()].filter((l) => l.net > now - 3600000).sort((a, b) => a.net - b.net);
+  }, [crewed.data, upcomingAll.data, now]);
 
   return (
     <Screen title="In Space" right={<LivePill state={state} />}>
