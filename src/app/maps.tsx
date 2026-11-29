@@ -92,7 +92,7 @@ function ItemRow({ on, onPress, name, sub, country, code, dot, accent, kind, inU
             {Array.from({ length: helmets }, (_, i) => <MiniHelmet key={i} />)}
           </View>
         )}
-        <Text style={styles.small}>{sub}</Text>
+        <Text style={[styles.small, styles.rowSub]}>{sub}</Text>
         <Chevron open={on} />
       </View>
       {on && (
@@ -108,7 +108,8 @@ function ItemRow({ on, onPress, name, sub, country, code, dot, accent, kind, inU
 }
 
 export default function MapsScreen() {
-  const [body, setBody] = useState<Body>('Earth');
+  // Opens on the Moon, which has the most to explore.
+  const [body, setBody] = useState<Body>('Moon');
   const [layers, setLayers] = useState({ iss: false, tg: false });
   const orbit: Orbit = layers.iss && layers.tg ? 'Both' : layers.iss ? 'ISS' : layers.tg ? 'Tiangong' : 'None';
   const scroll = useRef<ScrollViewInstance>(null);
@@ -494,6 +495,7 @@ const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   map: { width: '100%', aspectRatio: MAP_W / MAP_H, marginVertical: 4 },
   label: { position: 'absolute' },
+  rowSub: { minWidth: 34, textAlign: 'right', fontVariant: ['tabular-nums'] },
   moreBtn: { height: 44, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
   moreText: { fontSize: 14, fontWeight: '600', color: C.text },
   nameWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
