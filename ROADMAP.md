@@ -20,6 +20,10 @@ Rhythm: one larger update about every two weeks after launch. Dates are targets,
   - Each orbiter has its own place on the ring, so switching between them moves the dot around the planet.
   - Only the selected orbiter is shown; with nothing selected, or a past orbiter selected, the ring stays empty.
 - Moon: when a crewed flight around the Moon is selected (Apollo 8, 10, 13, Artemis II), a small spacecraft is drawn on the ring around the Moon in the same way.
+- In Space → Spacecraft: all visiting spacecraft, crewed and cargo.
+  - Cargo spacecraft docked at the ISS and Tiangong are listed too (e.g. Cargo Dragon, Cygnus, Progress, HTV-X, Tianzhou), each marked "Crew" or "Cargo".
+  - Spacecraft on their way: after launch and before docking, a flight is shown as "On the way to the ISS" (or Tiangong) with the time since launch, then switches to "Docked".
+  - Data: Launch Library docking records for docked spacecraft; recent launches of known visiting vehicles for those still on the way.
 
 ## 1.3 – Satellites (target: early January 2027)
 - Space Race: third metric "Satellites" (countries: active satellites per country; companies: SpaceX Starlink, Eutelsat OneWeb, Amazon Kuiper, Planet, Qianfan, Spire, Iridium, other companies).
