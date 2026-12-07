@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T12:29:27.966Z",
+  "updated": "2026-12-07T13:39:47.508Z",
   "source": "Launch Library 2 by The Space Devs",
   "fiveYearStart": "2022-01-01",
   "periods": {
@@ -107,7 +107,7 @@
     }
   },
   "lastWeek": {
-    "USA": 4,
+    "USA": 2,
     "China": 2,
     "Russia": 1,
     "Europe": 0,
@@ -115,7 +115,7 @@
     "Japan": 0
   },
   "world": {
-    "lastWeek": 7,
+    "lastWeek": 5,
     "launches": 7694,
     "successRate": 93,
     "crewed": 375,
