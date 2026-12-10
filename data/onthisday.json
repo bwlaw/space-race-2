@@ -693,7 +693,7 @@
   "year": 2026,
   "country": "Russia",
   "rocket": "Soyuz 2.1b/Fregat-M",
-  "mission": "Glonass-K1? (Kosmos 2621?)"
+  "mission": "Glonass-K1 No. 21 (Kosmos 2621?)"
  },
  "11-10": {
   "year": 2025,
@@ -774,10 +774,10 @@
   "mission": "Starlink Group 6-92"
  },
  "12-09": {
-  "year": 2025,
-  "country": "USA",
-  "rocket": "Falcon 9",
-  "mission": "NROL-77"
+  "year": 2026,
+  "country": "China",
+  "rocket": "Long March 4B",
+  "mission": "Yaogan 56-22 to 27"
  },
  "12-11": {
   "year": 2025,
