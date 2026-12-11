@@ -1,23 +1,23 @@
 {
-  "updated": "2026-12-10T18:57:22.651Z",
+  "updated": "2026-12-11T20:21:18.184Z",
   "source": "Launch Library 2 by The Space Devs",
   "fiveYearStart": "2022-01-01",
   "periods": {
     "allTime": {
       "USA": {
-        "launches": 2516,
+        "launches": 2517,
         "successRate": 93,
         "crewed": 188,
         "astronauts": 469
       },
       "China": {
-        "launches": 824,
+        "launches": 825,
         "successRate": 95,
         "crewed": 18,
         "astronauts": 32
       },
       "Russia": {
-        "launches": 3394,
+        "launches": 3395,
         "successRate": 94,
         "crewed": 163,
         "astronauts": 138
@@ -43,17 +43,17 @@
     },
     "last5": {
       "USA": {
-        "launches": 694,
+        "launches": 695,
         "successRate": 98,
         "rocket": "Falcon 9"
       },
       "China": {
-        "launches": 382,
+        "launches": 383,
         "successRate": 97,
         "rocket": "Long March 2D"
       },
       "Russia": {
-        "launches": 92,
+        "launches": 93,
         "successRate": 100,
         "rocket": "Soyuz 2.1a"
       },
@@ -75,17 +75,17 @@
     },
     "last12": {
       "USA": {
-        "launches": 157,
+        "launches": 158,
         "successRate": 99,
         "rocket": "Falcon 9"
       },
       "China": {
-        "launches": 99,
+        "launches": 100,
         "successRate": 96,
         "rocket": "Long March 6A"
       },
       "Russia": {
-        "launches": 20,
+        "launches": 21,
         "successRate": 100,
         "rocket": "Soyuz 2.1b/Fregat-M"
       },
@@ -108,15 +108,15 @@
   },
   "lastWeek": {
     "USA": 3,
-    "China": 1,
-    "Russia": 0,
+    "China": 2,
+    "Russia": 1,
     "Europe": 0,
     "India": 0,
     "Japan": 0
   },
   "world": {
-    "lastWeek": 4,
-    "launches": 7696,
+    "lastWeek": 6,
+    "launches": 7699,
     "successRate": 93,
     "crewed": 375,
     "astronauts": 797
