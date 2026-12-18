@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T10:31:07.628Z",
+  "updated": "2026-12-18T10:37:20.005Z",
   "source": "Launch Library 2 by The Space Devs",
   "fiveYearStart": "2022-01-01",
   "periods": {
@@ -75,7 +75,7 @@
     },
     "last12": {
       "USA": {
-        "launches": 156,
+        "launches": 153,
         "successRate": 99,
         "rocket": "Falcon 9"
       },
@@ -108,14 +108,14 @@
   },
   "lastWeek": {
     "USA": 4,
-    "China": 3,
+    "China": 2,
     "Russia": 1,
     "Europe": 0,
     "India": 0,
     "Japan": 0
   },
   "world": {
-    "lastWeek": 9,
+    "lastWeek": 8,
     "launches": 7704,
     "successRate": 93,
     "crewed": 375,
