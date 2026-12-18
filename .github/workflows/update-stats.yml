@@ -21,13 +21,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Fetch deep-space positions from NASA JPL Horizons
+        run: node scripts/update-deepspace.mjs
+      - name: Commit deep-space positions
+        # Committed right away, so the Solar map does not wait for the long statistics step.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/deepspace.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update deep-space positions"
+            git pull --rebase
+            git push
+          fi
       - name: Fetch statistics from Launch Library 2
         run: node scripts/update-stats.mjs
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/stats.json data/onthisday.json
+          git add data/stats.json data/onthisday.json data/deepspace.json
           if git diff --cached --quiet; then
             echo "No changes"
           else

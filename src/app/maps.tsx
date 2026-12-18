@@ -1,12 +1,13 @@
 import { Image } from 'expo-image';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
-import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Text as SvgText } from 'react-native-svg';
 
 import { Flag } from '@/components/flag';
-import { Chevron, Section } from '@/components/section';
-import type { Country } from '@/data/countries';
+import { ItemRow } from '@/components/item-row';
+import { Section } from '@/components/section';
 import { LivePill, Screen } from '@/components/screen';
+import { SolarView } from '@/components/solar-view';
 import { Segmented } from '@/components/toggles';
 import { C, F } from '@/constants/theme';
 import { ARTEMIS_REGION, BODY_INFO, BODY_STATS, MARS_ORBITERS, MOON_FLYBYS, MOON_ORBITERS, PLACES, type Body } from '@/data/places';
@@ -42,74 +43,11 @@ const toPath = (segments: [number, number][][]) =>
     .map((seg) => seg.map(([lon, lat], i) => { const [x, y] = project(lon, lat); return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }).join(''))
     .join('');
 
-type ItemProps = {
-  on: boolean;
-  onPress: () => void;
-  name: string;
-  sub: string;
-  country: Country | null;
-  code?: string;
-  dot: 'orange' | 'mars' | 'sky' | 'crewed';
-  helmets?: number;
-  crew?: string;
-  accent: string;
-  kind: string;
-  inUse: string;
-  note: string;
-};
-
-function MiniHelmet() {
-  return (
-    <Svg width={15} height={15} viewBox="0 0 40 40">
-      <Circle cx={20} cy={18} r={15} fill="#E9EEF7" />
-      <Path d="M9 17 C9 10 31 10 31 17 C31 24 26 27 20 27 C14 27 9 24 9 17 Z" fill="#1C5BB0" />
-      <Path d="M13 14 C15 12 19 11 22 12" stroke={C.skySoft} strokeWidth={2} fill="none" strokeLinecap="round" />
-      <Rect x={11} y={31} width={18} height={6} rx={3} fill="#B9C6DC" />
-    </Svg>
-  );
-}
-
-function ItemRow({ on, onPress, name, sub, country, code, dot, accent, kind, inUse, note, helmets = 0, crew }: ItemProps) {
-  const dotStyle =
-    dot === 'mars'
-      ? { backgroundColor: C.text, borderWidth: 2.5, borderColor: C.sky }
-      : dot === 'sky'
-        ? { backgroundColor: C.sky, borderWidth: 1.5, borderColor: C.text }
-        : dot === 'crewed'
-          ? { backgroundColor: C.text, borderWidth: 2.5, borderColor: C.orange }
-          : { backgroundColor: C.orange };
-  const tint = accent === C.sky ? 'rgba(90,176,255,0.12)' : 'rgba(255,159,67,0.12)';
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ expanded: on }} style={[styles.item, on && { borderColor: accent, backgroundColor: tint }]}>
-      <View style={styles.itemHead}>
-        <View style={[styles.rowDot, dotStyle]} />
-        <Flag country={country} code={code} width={24} />
-        <View style={styles.nameWrap}>
-          <Text style={styles.rowNameFit} numberOfLines={on ? 2 : 1}>{name}</Text>
-        </View>
-        {helmets > 0 && (
-          <View style={styles.helmets} accessible accessibilityLabel={`${helmets} crew`}>
-            {Array.from({ length: helmets }, (_, i) => <MiniHelmet key={i} />)}
-          </View>
-        )}
-        <Text style={[styles.small, styles.rowSub]}>{sub}</Text>
-        <Chevron open={on} />
-      </View>
-      {on && (
-        <View style={styles.itemBody}>
-          {!!kind && <Text style={styles.small}>{kind}</Text>}
-          <Text style={styles.inUse}>{inUse}</Text>
-          {!!crew && <Text style={styles.crewLine}>{crew}</Text>}
-          <Text style={styles.infoNote}>{note}</Text>
-        </View>
-      )}
-    </Pressable>
-  );
-}
-
 export default function MapsScreen() {
   // Opens on the Moon, which has the most to explore.
-  const [body, setBody] = useState<Body>('Moon');
+  const [view, setView] = useState<Body | 'Solar'>('Moon');
+  // The Solar system view draws itself; the other state keeps working on the Moon meanwhile.
+  const body: Body = view === 'Solar' ? 'Moon' : view;
   const [layers, setLayers] = useState({ iss: false, tg: false });
   const orbit: Orbit = layers.iss && layers.tg ? 'Both' : layers.iss ? 'ISS' : layers.tg ? 'Tiangong' : 'None';
   const scroll = useRef<ScrollViewInstance>(null);
@@ -141,6 +79,12 @@ export default function MapsScreen() {
   const flybys = body === 'Moon' ? [...MOON_FLYBYS].sort((a, b) => b.year - a.year) : [];
   const orbiter = orbiters.find((o) => o.key === sel) ?? flybys.find((o) => o.key === sel) ?? null;
   const artemisSel = body === 'Moon' && sel === ARTEMIS_REGION.key;
+  // A selected orbiter still in use, or a crewed flight around the Moon, gets a marker on the dashed ring.
+  const isFlyby = (key: string) => flybys.some((f) => f.key === key);
+  const onRing = (o: { key: string; inUse: string }) => isFlyby(o.key) || /^In orbit since/.test(o.inUse);
+  const ringMark = orbiter && onRing(orbiter)
+    ? { x: 175 + 172 * Math.cos((orbiter.angle * Math.PI) / 180), y: 120 - 115 * Math.sin((orbiter.angle * Math.PI) / 180), a: orbiter.angle, flyby: isFlyby(orbiter.key), name: orbiter.name }
+    : null;
   const places = useMemo(() => [...PLACES[body]].sort((a, b) => b.year - a.year), [body]);
   // Crewed landings get their own list; the robotic ones stay under Landers and Rovers.
   const crewedPlaces = places.filter((p) => p.crewed).sort((a, b) => b.name.localeCompare(a.name, 'en', { numeric: true }));
@@ -236,14 +180,30 @@ export default function MapsScreen() {
     else setSel(null);
   };
 
-  const pickBody = (b: Body) => {
-    setBody(b);
+  const pickBody = (b: Body | 'Solar') => {
+    setView(b);
     setSel(null);
   };
+  const tabs = (
+    <Segmented
+      options={[{ value: 'Earth', label: 'Earth' }, { value: 'Moon', label: 'Moon' }, { value: 'Mars', label: 'Mars' }, { value: 'Solar', label: 'Solar' }]}
+      value={view}
+      onChange={pickBody}
+    />
+  );
+
+  if (view === 'Solar') {
+    return (
+      <Screen scrollRef={scroll} title="Maps">
+        {tabs}
+        <SolarView now={now} onShowMap={() => scroll.current?.scrollTo({ y: 0, animated: true })} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen scrollRef={scroll} title="Maps" right={isEarth ? <LivePill state={liveState} /> : undefined}>
-      <Segmented options={[{ value: 'Earth', label: 'Earth' }, { value: 'Moon', label: 'Moon' }, { value: 'Mars', label: 'Mars' }]} value={body} onChange={pickBody} />
+      {tabs}
 
       <View style={styles.map}>
         <Image source={MAP_IMAGES[body]} style={styles.fill} contentFit="contain" accessibilityLabel={`Map of ${body}`} />
@@ -253,6 +213,28 @@ export default function MapsScreen() {
             return <Ellipse cx={ax} cy={ay} rx={34} ry={6} fill={artemisSel ? 'rgba(90,176,255,0.18)' : 'none'} stroke={C.sky} strokeWidth={1.2} strokeDasharray="3 3" />;
           })()}
           {!isEarth && <Ellipse cx={175} cy={120} rx={172} ry={115} fill="none" stroke={C.sky} strokeOpacity={0.35} strokeWidth={1} strokeDasharray="3 5" />}
+          {ringMark && (() => {
+            // Label inside the ring, on the side facing the middle of the map.
+            const left = ringMark.x > 175;
+            const lx = ringMark.x + (left ? -12 : 12);
+            const ly = Math.min(Math.max(ringMark.y + (ringMark.y < 120 ? 16 : -10), 12), 232);
+            return (
+              <G>
+                <Circle cx={ringMark.x} cy={ringMark.y} r={10} fill={ringMark.flyby ? C.orange : C.sky} opacity={0.3} />
+                {ringMark.flyby ? (
+                  // A small capsule pointing along the ring.
+                  <G transform={`translate(${ringMark.x} ${ringMark.y}) rotate(${-ringMark.a - 90})`}>
+                    <Path d="M-6 -3 L0 -3 L5 0 L0 3 L-6 3 Z" fill={C.text} stroke={C.orange} strokeWidth={1.2} strokeLinejoin="round" />
+                  </G>
+                ) : (
+                  <Circle cx={ringMark.x} cy={ringMark.y} r={4.5} fill={C.text} stroke={C.sky} strokeWidth={2} />
+                )}
+                <SvgText x={lx} y={ly} fontSize={10} fontWeight="600" fill={ringMark.flyby ? C.orangeSoft : C.skySoft} textAnchor={left ? 'end' : 'start'}>
+                  {ringMark.name}
+                </SvgText>
+              </G>
+            );
+          })()}
           {showIss && <Path d={issTrack} fill="none" stroke={ORBITS.ISS.color} strokeWidth={2} strokeDasharray="5 4" />}
           {showTg && <Path d={tgTrack} fill="none" stroke={ORBITS.Tiangong.color} strokeWidth={2} strokeDasharray="5 4" />}
           {showIss && (
@@ -423,7 +405,7 @@ export default function MapsScreen() {
             <ItemRow
               key={o.key}
               on={o.key === curKey}
-              onPress={() => pickRow(o.key, false)}
+              onPress={() => pickRow(o.key, onRing(o))}
               name={o.name}
               sub={o.sub}
               country={o.country}
@@ -471,7 +453,7 @@ export default function MapsScreen() {
             <ItemRow
               key={o.key}
               on={o.key === curKey}
-              onPress={() => pickRow(o.key, false)}
+              onPress={() => pickRow(o.key)}
               name={o.name}
               sub={o.sub}
               country={o.country}

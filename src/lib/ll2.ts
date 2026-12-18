@@ -186,23 +186,53 @@ export function relative(ms: number, now = Date.now()): string {
 /** Docking events of the last year; those without a departure are still at a station. */
 export function dockedUrl(now = Date.now()): string {
   const since = new Date(now - 365 * 86400000).toISOString().slice(0, 10);
-  return `${BASE}/docking_events/?limit=60&docking__gte=${since}`;
+  return `${BASE}/docking_events/?limit=60&ordering=-docking&docking__gte=${since}`;
 }
 
 /** Crewed launches still to come. */
 export const CREWED_URL = `${BASE}/launches/upcoming/?limit=10&mode=normal&is_crewed=true&include_suborbital=false`;
 
-export type DockedCraft = { id: number; name: string; country: Country | null; station: 'ISS' | 'Tiangong'; docked: number; port: string };
+export type CraftKind = 'Crew' | 'Cargo';
+export type DockedCraft = {
+  id: number | string;
+  name: string;
+  country: Country | null;
+  code?: string;
+  station: 'ISS' | 'Tiangong';
+  kind: CraftKind;
+  /** Docking time; in the future (or 0 when unknown) while the spacecraft is still on its way. */
+  docked: number;
+  /** Launch time, when known. */
+  launched: number | null;
+  port: string;
+};
 
-const CREWED_CRAFT: [RegExp, Country][] = [
-  [/crew dragon/i, 'USA'],
-  [/starliner/i, 'USA'],
-  [/orion/i, 'USA'],
-  [/soyuz/i, 'Russia'],
-  [/shenzhou/i, 'China'],
-  [/mengzhou/i, 'China'],
-  [/gaganyaan/i, 'India'],
+// Spacecraft that visit the ISS and Tiangong, with their country. Dragon flies
+// both crew and cargo, so the kind comes from the spacecraft type where possible.
+const VISITORS: [RegExp, Country | null, CraftKind | null, string?][] = [
+  [/cargo dragon|\bcrs-\d/i, 'USA', 'Cargo'],
+  [/crew dragon|dragon/i, 'USA', null],
+  [/starliner/i, 'USA', 'Crew'],
+  [/\bcrew-\d|\bax-\d|axiom/i, 'USA', 'Crew'],
+  [/orion/i, 'USA', 'Crew'],
+  [/cygnus/i, 'USA', 'Cargo'],
+  [/dream chaser/i, 'USA', 'Cargo'],
+  [/soyuz/i, 'Russia', 'Crew'],
+  [/progress/i, 'Russia', 'Cargo'],
+  [/shenzhou/i, 'China', 'Crew'],
+  [/mengzhou/i, 'China', 'Crew'],
+  [/tianzhou/i, 'China', 'Cargo'],
+  [/htv|kounotori/i, 'Japan', 'Cargo'],
+  [/gaganyaan/i, 'India', 'Crew'],
 ];
+
+/** Crew or cargo, country, for a spacecraft name; null if it is not a known visitor. */
+export function visitor(label: string, type = ''): { country: Country | null; kind: CraftKind } | null {
+  const m = VISITORS.find(([re]) => re.test(label));
+  if (!m) return null;
+  const kind: CraftKind = m[2] ?? (/cargo/i.test(`${type} ${label}`) ? 'Cargo' : 'Crew');
+  return { country: m[1], kind: /cargo/i.test(type) ? 'Cargo' : kind };
+}
 
 type RawDocking = {
   id: number;
@@ -210,10 +240,15 @@ type RawDocking = {
   departure: string | null;
   docking_location?: { name?: string; spacestation?: { name?: string } };
   space_station_target?: { name?: string };
-  flight_vehicle_chaser?: { spacecraft?: { name?: string; spacecraft_config?: { name?: string } } } | null;
+  flight_vehicle_chaser?: {
+    spacecraft?: { name?: string; spacecraft_config?: { name?: string; type?: { name?: string } } };
+    launch?: { net?: string; name?: string };
+  } | null;
 };
 
-/** Crewed spacecraft currently docked at the ISS or Tiangong. */
+const stationOf = (name: string) => (/tiangong/i.test(name) ? 'Tiangong' : /international|iss/i.test(name) ? 'ISS' : null);
+
+/** Crewed and cargo spacecraft at the ISS or Tiangong, or on their way there. */
 export function parseDocked(raw: unknown): DockedCraft[] {
   const results = ((raw as { results?: RawDocking[] })?.results ?? []) as RawDocking[];
   if (!Array.isArray(results)) throw new Error('Bad data');
@@ -222,12 +257,52 @@ export function parseDocked(raw: unknown): DockedCraft[] {
     if (d.departure) continue;
     const craft = d.flight_vehicle_chaser?.spacecraft;
     const label = `${craft?.spacecraft_config?.name ?? ''} ${craft?.name ?? ''}`;
-    const match = CREWED_CRAFT.find(([re]) => re.test(label));
-    if (!craft?.name || !match || /cargo/i.test(label)) continue;
-    const stationName = d.space_station_target?.name ?? d.docking_location?.spacestation?.name ?? '';
-    const station = /tiangong/i.test(stationName) ? 'Tiangong' : /international|iss/i.test(stationName) ? 'ISS' : null;
+    const v = visitor(label, craft?.spacecraft_config?.type?.name ?? '');
+    if (!craft?.name || !v) continue;
+    const station = stationOf(d.space_station_target?.name ?? d.docking_location?.spacestation?.name ?? '');
     if (!station) continue;
-    out.push({ id: d.id, name: craft.name, country: match[1], station, docked: Date.parse(d.docking), port: d.docking_location?.name ?? '' });
+    const launchNet = d.flight_vehicle_chaser?.launch?.net;
+    out.push({
+      id: d.id,
+      name: craft.name,
+      country: v.country,
+      station,
+      kind: v.kind,
+      docked: Date.parse(d.docking) || 0,
+      launched: launchNet ? Date.parse(launchNet) || null : null,
+      port: d.docking_location?.name ?? '',
+    });
   }
   return out.sort((a, b) => a.docked - b.docked);
+}
+
+/**
+ * Visiting spacecraft launched in the last few days that have no docking record
+ * yet: shown as on their way. Matched by name against the docking records.
+ */
+export function enRoute(recent: BaseLaunch[], known: DockedCraft[], now: number): DockedCraft[] {
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const names = known.map((k) => key(k.name));
+  const out: DockedCraft[] = [];
+  for (const l of recent) {
+    if (l.net > now || now - l.net > 4 * 86400000) continue;
+    if (/fail/i.test(l.status)) continue;
+    const v = visitor(l.mission, l.crewed ? 'crew' : '');
+    if (!v) continue;
+    const mk = key(l.mission);
+    if (names.some((n) => n && (mk.includes(n) || n.includes(mk)))) continue;
+    // Docking records often name the capsule (Crew Dragon Endurance), not the mission (Crew-12).
+    if (known.some((k) => k.launched && Math.abs(k.launched - l.net) < 3 * 3600000)) continue;
+    out.push({
+      id: l.id,
+      name: l.mission,
+      country: v.country,
+      station: /shenzhou|tianzhou|mengzhou/i.test(l.mission) ? 'Tiangong' : 'ISS',
+      kind: l.crewed ? 'Crew' : v.kind,
+      docked: 0,
+      launched: l.net,
+      port: '',
+    });
+  }
+  return out;
 }

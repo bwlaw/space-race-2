@@ -12,10 +12,9 @@ Rhythm: one larger update about every two weeks after launch. Dates are targets,
 - One common font for all numbers across the app.
 - Live altitude for the ISS on the In Space header.
 
-## 1.2 – Solar system (target: mid-December 2026)
-- Maps: fourth tab "Solar system" with live planet positions and active deep-space missions (Europa Clipper, Juice, BepiColombo, Psyche, Lucy, Tianwen-2, Parker, Solar Orbiter, Voyager 1 and 2).
+## 1.2 – Solar system (built December 2026)
+- Maps: fourth tab "Solar" (Solar system) with live planet positions and active deep-space missions (Europa Clipper, Juice, BepiColombo, Psyche, Lucy, Tianwen-2, Parker, Solar Orbiter, Voyager 1 and 2).
 - Spacecraft positions daily from NASA JPL Horizons via the nightly job; mission details as a hand-checked list.
-- Optional time slider to move planets and probes forward to arrival dates.
 - Moon and Mars: when an orbiter that is still in use is selected, a small dot marks it on the dashed orbit ring.
   - Each orbiter has its own place on the ring, so switching between them moves the dot around the planet.
   - Only the selected orbiter is shown; with nothing selected, or a past orbiter selected, the ring stays empty.
@@ -68,6 +67,7 @@ Rhythm: one larger update about every two weeks after launch. Dates are targets,
 - A shared leaderboard would be a separate later step, as it needs accounts and a server.
 
 ## Later ideas
+- Solar system time slider: move planets and probes forward to their arrival dates (moved from 1.2).
 - In Space: "Explore the station" for the ISS and Tiangong.
   - A schematic of each station with tappable modules: name, country, year added and purpose (ISS e.g. Zarya, Unity, Zvezda, Destiny, Columbus, Kibo, Cupola, Nauka; Tiangong: Tianhe, Wentian, Mengtian).
   - What the stations can do: labs, docking ports, robotic arms, airlocks, solar arrays.

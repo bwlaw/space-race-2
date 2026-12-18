@@ -13,7 +13,7 @@ import { C } from '@/constants/theme';
 import type { Country } from '@/data/countries';
 import type { Station } from '@/data/crew';
 import { STATIONS } from '@/data/places';
-import { CREWED_URL, dockedUrl, type WorldLaunch, EXPEDITIONS_URL, parseAllLaunches, parseDocked, parseExpeditions, relative, UPCOMING_URL } from '@/lib/ll2';
+import { CREWED_URL, dockedUrl, enRoute, type WorldLaunch, EXPEDITIONS_URL, parseAllLaunches, parseDocked, parseExpeditions, parseLaunches, PREVIOUS_URL, relative, UPCOMING_URL } from '@/lib/ll2';
 import { HOUR, useRemote } from '@/lib/remote';
 import { dateTime } from '@/lib/time';
 import { fixAt, parseTle, satrecFrom, TLE_URLS } from '@/lib/stations';
@@ -38,7 +38,9 @@ export default function SpaceScreen() {
   const [openLaunches, setOpenLaunches] = useState(true);
   const router = useRouter();
   const [dockUrl] = useState(() => dockedUrl());
-  const docked = useRemote('ll2-docked', dockUrl, HOUR, parseDocked);
+  const docked = useRemote('ll2-docked-v2', dockUrl, HOUR, parseDocked);
+  // Same list (and cache) as the Race screen's latest launches, to catch visitors without a docking record yet.
+  const recent = useRemote('ll2-previous-v2', PREVIOUS_URL, 30 * 60 * 1000, parseLaunches);
   const crewed = useRemote('ll2-crewed', CREWED_URL, HOUR, parseAllLaunches);
   // The Launch screen's list (same cache) also catches crewed flights the filtered query misses.
   const upcomingAll = useRemote('ll2-upcoming-v3', UPCOMING_URL, 30 * 60 * 1000, parseAllLaunches);
@@ -73,7 +75,18 @@ export default function SpaceScreen() {
     setView(v);
     setOpen(0);
   };
-  const craft = docked.data ?? [];
+  const craft = useMemo(() => {
+    const known = docked.data ?? [];
+    const all = [...known, ...enRoute(recent.data ?? [], known, now)];
+    const onWay = (c: (typeof all)[number]) => !c.docked || c.docked > now;
+    // On their way first (newest launch first), then docked: ISS, then Tiangong, longest docked first.
+    return all.sort((a, b) =>
+      onWay(a) !== onWay(b) ? (onWay(a) ? -1 : 1)
+      : onWay(a) ? (b.launched ?? 0) - (a.launched ?? 0)
+      : a.station !== b.station ? (a.station === 'ISS' ? -1 : 1)
+      : a.docked - b.docked,
+    ).map((c) => ({ ...c, onWay: onWay(c) }));
+  }, [docked.data, recent.data, now]);
   const nextCrewed = useMemo(() => {
     const byId = new Map<string, WorldLaunch>();
     for (const l of crewed.data ?? []) byId.set(l.id, l);
@@ -112,27 +125,37 @@ export default function SpaceScreen() {
       {view === 'Spacecraft' ? (
         <View style={{ gap: 8 }}>
           {craft.map((c) => {
+            const where = c.station === 'ISS' ? 'the ISS' : 'Tiangong';
             const days = Math.max(0, Math.floor((now - c.docked) / 86400000));
+            const since = c.launched ? relative(c.launched, now).replace(/ ago$/, '') : null;
+            const label = c.onWay ? `${c.name}, ${c.kind}, on the way to ${where}${since ? `, launched ${since} ago` : ''}` : `${c.name}, ${c.kind}, docked at ${where}, ${days} days`;
             return (
-              <View key={c.id} style={styles.card} accessible accessibilityLabel={`${c.name}, docked at ${c.station}, ${days} days`}>
+              <View key={c.id} style={styles.card} accessible accessibilityLabel={label}>
                 <View style={styles.cardRow}>
-                  <Flag country={c.country} width={30} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.name}>{c.name}</Text>
-                    <Text style={styles.role}>{`Docked at ${c.station === 'ISS' ? 'the ISS' : 'Tiangong'}${c.port ? `, ${c.port}` : ''}`}</Text>
+                  <Flag country={c.country} code={c.code} width={30} />
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <View style={styles.craftHead}>
+                      <Text style={[styles.name, { flexShrink: 1 }]} numberOfLines={1}>{c.name}</Text>
+                      <View style={[styles.kindTag, c.kind === 'Cargo' && styles.kindCargo]}>
+                        <Text style={[styles.kindText, c.kind === 'Cargo' && { color: C.muted }]}>{c.kind}</Text>
+                      </View>
+                    </View>
+                    <Text style={[styles.role, c.onWay && { color: C.orangeSoft }]}>
+                      {c.onWay ? `On the way to ${where}` : `Docked at ${where}${c.port ? `, ${c.port}` : ''}`}
+                    </Text>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={styles.days}>{days}</Text>
-                    <Text style={styles.tiny}>days docked</Text>
+                    <Text style={styles.days}>{c.onWay ? since ?? '–' : days}</Text>
+                    <Text style={styles.tiny}>{c.onWay ? 'since launch' : 'days docked'}</Text>
                   </View>
                 </View>
               </View>
             );
           })}
           {craft.length === 0 && (
-            <Text style={styles.role}>{docked.state === 'loading' ? 'Loading spacecraft…' : docked.state === 'error' ? 'Spacecraft could not be loaded. Check your connection.' : 'No crewed spacecraft docked right now.'}</Text>
+            <Text style={styles.role}>{docked.state === 'loading' ? 'Loading spacecraft…' : docked.state === 'error' ? 'Spacecraft could not be loaded. Check your connection.' : 'No spacecraft docked right now.'}</Text>
           )}
-          <Text style={styles.note}>Crewed spacecraft currently docked at the ISS and Tiangong. Each one is the crew’s ride home.</Text>
+          <Text style={styles.note}>Crew and cargo spacecraft at the ISS and Tiangong, and those on their way. The crew spacecraft are the crews’ ride home.</Text>
         </View>
       ) : (
       <>
@@ -242,6 +265,10 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', right: -4, bottom: -1, borderWidth: 1.5, borderColor: C.bg, borderRadius: 3 },
   name: { fontSize: 15, fontWeight: '600', color: C.text },
   role: { fontSize: 13, color: C.muted },
+  craftHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  kindTag: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, borderWidth: 1, borderColor: C.sky },
+  kindCargo: { borderColor: C.line },
+  kindText: { fontSize: 11, fontWeight: '600', color: C.skySoft },
   soon: { fontSize: 14, fontWeight: '600', color: C.orangeSoft },
   days: { fontWeight: '700', fontSize: 17, color: C.sky, fontVariant: ['tabular-nums'] },
   tiny: { fontSize: 11, color: C.muted },
