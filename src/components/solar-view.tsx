@@ -75,6 +75,49 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
 
   const belt = [ringRadius(2.2), ringRadius(3.3)];
 
+  // Planet labels, as boxes, so the selected mission's name can avoid them.
+  type Box = { x0: number; y0: number; x1: number; y1: number };
+  const hits = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  const planetLabels = planets
+    .filter(({ p }) => LABELLED.includes(p))
+    .map(({ p, pos }) => {
+      const sc = toScreen(pos[0], pos[1]);
+      const anchor: 'start' | 'middle' | 'end' = sc.px > SOLAR_W - 24 ? 'end' : sc.px < 24 ? 'start' : 'middle';
+      const x = anchor === 'end' ? sc.px + 3 : anchor === 'start' ? sc.px - 3 : sc.px;
+      const y = sc.py - planetSize(p) - 3;
+      const w = p.length * 4.6;
+      const x0 = anchor === 'end' ? x - w : anchor === 'start' ? x : x - w / 2;
+      return { p, x, y, anchor, box: { x0, y0: y - 7, x1: x0 + w, y1: y + 1 } };
+    });
+  // Try the four corners around the dot and take the one that covers the fewest
+  // planet labels, planets and other missions; labels it still covers are hidden.
+  const curLabel = (() => {
+    if (!cur?.screen) return null;
+    const { px, py } = cur.screen;
+    const w = cur.m.name.length * 5.8 + 4;
+    const dots: Box[] = [
+      ...planets.map(({ pos }) => { const q = toScreen(pos[0], pos[1]); return { x0: q.px - 4, y0: q.py - 4, x1: q.px + 4, y1: q.py + 4 }; }),
+      ...placed.filter((o) => o !== cur).map((o) => ({ x0: o.screen!.px - 3, y0: o.screen!.py - 3, x1: o.screen!.px + 3, y1: o.screen!.py + 3 })),
+      { x0: SUN.x - 9, y0: SUN.y - 9, x1: SUN.x + 9, y1: SUN.y + 9 },
+    ];
+    const options = [
+      { dx: 9, dy: -7, anchor: 'start' as const },
+      { dx: 9, dy: 15, anchor: 'start' as const },
+      { dx: -9, dy: -7, anchor: 'end' as const },
+      { dx: -9, dy: 15, anchor: 'end' as const },
+    ].map((o) => {
+      const x = px + o.dx;
+      const y = py + o.dy;
+      const x0 = o.anchor === 'end' ? x - w : x;
+      const box = { x0, y0: y - 9, x1: x0 + w, y1: y + 2 };
+      const outside = box.x0 < 2 || box.x1 > SOLAR_W - 2 || box.y0 < 2 || box.y1 > SOLAR_H - 2;
+      const score = (outside ? 100 : 0) + planetLabels.filter((l) => hits(box, l.box)).length * 3 + dots.filter((d) => hits(box, d)).length;
+      return { x, y, anchor: o.anchor, box, score };
+    });
+    return options.sort((a, b) => a.score - b.score)[0];
+  })();
+  const hiddenLabels = new Set(curLabel ? planetLabels.filter((l) => hits(curLabel.box, l.box)).map((l) => l.p) : []);
+
   return (
     <>
       <View style={styles.map}>
@@ -100,17 +143,15 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
             return (
               <G key={p}>
                 <Circle cx={s.px} cy={s.py} r={planetSize(p)} fill={planetColor(p)} />
-                {LABELLED.includes(p) && (
-                  <SvgText
-                    x={s.px > SOLAR_W - 24 ? s.px + 3 : s.px < 24 ? s.px - 3 : s.px}
-                    y={s.py - planetSize(p) - 3}
-                    fontSize={8}
-                    fontWeight="600"
-                    fill={C.muted}
-                    textAnchor={s.px > SOLAR_W - 24 ? 'end' : s.px < 24 ? 'start' : 'middle'}>
-                    {p}
-                  </SvgText>
-                )}
+                {(() => {
+                  const l = planetLabels.find((x) => x.p === p);
+                  if (!l || hiddenLabels.has(p)) return null;
+                  return (
+                    <SvgText x={l.x} y={l.y} fontSize={8} fontWeight="600" fill={C.muted} textAnchor={l.anchor}>
+                      {p}
+                    </SvgText>
+                  );
+                })()}
               </G>
             );
           })}
@@ -124,16 +165,15 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
             const rr = [px + Math.cos(a - 2.4) * 4, py + Math.sin(a - 2.4) * 4];
             return <Polygon key={`e-${r.m.key}`} points={`${tip.join(',')} ${l.join(',')} ${rr.join(',')}`} fill={r.m.key === sel ? C.orange : C.orangeSoft} opacity={0.9} />;
           })}
-          {cur?.screen && (
-            <SvgText
-              x={cur.screen.px + (cur.screen.px > SOLAR_W - 90 ? -10 : 10)}
-              y={cur.screen.py + (cur.screen.py < 16 ? 14 : -8)}
-              fontSize={10}
-              fontWeight="600"
-              fill={C.orangeSoft}
-              textAnchor={cur.screen.px > SOLAR_W - 90 ? 'end' : 'start'}>
-              {cur.m.name}
-            </SvgText>
+          {curLabel && cur && (
+            <G>
+              <SvgText x={curLabel.x} y={curLabel.y} fontSize={10} fontWeight="600" fill={C.bg} stroke={C.bg} strokeWidth={3} strokeLinejoin="round" textAnchor={curLabel.anchor}>
+                {cur.m.name}
+              </SvgText>
+              <SvgText x={curLabel.x} y={curLabel.y} fontSize={10} fontWeight="600" fill={C.orangeSoft} textAnchor={curLabel.anchor}>
+                {cur.m.name}
+              </SvgText>
+            </G>
           )}
         </Svg>
         {placed.map((r) => {
@@ -204,9 +244,9 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
           <Text style={styles.tiny}>on this map</Text>
         </View>
         <View style={styles.stat}>
-          <Text style={styles.tiny}>Farthest</Text>
+          <Text style={styles.tiny} numberOfLines={1}>{farthest?.m.name ?? 'Farthest'}</Text>
           <Text style={styles.statValue}>{farthest?.fromEarth ? (farthest.fromEarth * 0.1495978707).toFixed(1) : '–'}</Text>
-          <Text style={styles.tiny} numberOfLines={1}>{farthest ? `billion km, ${farthest.m.name}` : ''}</Text>
+          <Text style={styles.tiny}>{farthest ? 'billion km away' : ''}</Text>
         </View>
         <View style={styles.stat}>
           <Text style={styles.tiny}>Signal time</Text>
