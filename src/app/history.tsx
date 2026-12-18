@@ -216,7 +216,7 @@ export default function HistoryScreen() {
             <Text style={styles.link}>Feedback and support</Text>
           </Pressable>
           <Pressable onPress={() => WebBrowser.openBrowserAsync(CONTACT_URL)} accessibilityRole="link" hitSlop={6}>
-            <Text style={styles.link}>Contact on Instagram (@space_race_2)</Text>
+            <Text style={styles.link}>Follow on Instagram (@space_race_2)</Text>
           </Pressable>
         </View>
       </Section>

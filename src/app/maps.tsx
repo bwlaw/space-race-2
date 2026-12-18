@@ -44,8 +44,8 @@ const toPath = (segments: [number, number][][]) =>
     .join('');
 
 export default function MapsScreen() {
-  // Opens on the Moon, which has the most to explore.
-  const [view, setView] = useState<Body | 'Solar'>('Moon');
+  // Opens on the Solar system, the most striking view.
+  const [view, setView] = useState<Body | 'Solar'>('Solar');
   // The Solar system view draws itself; the other state keeps working on the Moon meanwhile.
   const body: Body = view === 'Solar' ? 'Moon' : view;
   const [layers, setLayers] = useState({ iss: false, tg: false });
