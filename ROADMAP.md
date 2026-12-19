@@ -52,12 +52,16 @@ Rhythm: one larger update about every two weeks after launch. Dates are targets,
 - History: satellites in orbit per country over time.
 - Data: CelesTrak satellite catalogue and constellation groups via the nightly job.
 
-## 1.4 – Links and Time Machine playback (target: end of January 2027)
+## 1.4 – Links, astronaut Instagram and Time Machine playback (target: end of January 2027)
 - Official website for every mission, lander, rover, orbiter, launch site and station (the Solar map already has them from 1.2.1):
   - shown as a "Official site ↗" link at the bottom of each info card and dropdown, opening in the in-app browser;
   - agency pages from NASA, ESA, CNSA, ISRO, JAXA and Roscosmos where they exist;
   - for Soviet-era and ended missions without their own page, NASA's spacecraft archive (NSSDCA) as the official fallback;
   - every link checked by hand before release, and checked again automatically by the nightly job.
+- In Space: Instagram link for astronauts who have an official account.
+  - Shown as "Instagram ↗" on the crew member's card, opening in the in-app browser, like the official links.
+  - Handles come from Launch Library 2's astronaut social media links where listed (to be confirmed when building), so new crews get theirs automatically; no link where an astronaut has no account.
+  - Covered by the privacy policy's "Links to other websites" section.
 - History, Time Machine: play button next to the year.
   - Plays from the selected year to today (from 1957 if already at the end), about 0.4 seconds per year.
   - Bars and the milestone list update as it runs; tap again to pause; dragging the slider stops playback.
