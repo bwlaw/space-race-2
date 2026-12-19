@@ -33,7 +33,7 @@ Rhythm: one larger update about every two weeks after launch. Dates are targets,
 - Lists show the first 10 missions, with a "Show more missions" button for the rest (as for the orbiters).
 - The date of the NASA position update moves out of the overview card to its own line below the tiles ("Positions updated 19 December 2026"), as on the Race screen.
 
-## 1.3 – Satellites (target: mid-January 2027)
+## 1.3 – Satellites and map zoom (target: mid-January 2027)
 - Space Race: third metric "Satellites" (countries: active satellites per country; companies: SpaceX Starlink, Eutelsat OneWeb, Amazon Kuiper, Planet, Qianfan, Spire, Iridium, other companies).
 - Space Race: Countries | Companies switch for the whole race (Milestones, Launches and Satellites).
   - Design: a quiet grey word with a swap symbol in the top-right corner ("Countries ⇄" / "Companies ⇄"); the title stays "Space Race"; the "… leads" line names the leading country or company.
@@ -51,6 +51,13 @@ Rhythm: one larger update about every two weeks after launch. Dates are targets,
   - Launch counts per site come from Launch Library 2 via the nightly job, so the order stays current.
 - History: satellites in orbit per country over time.
 - Data: CelesTrak satellite catalogue and constellation groups via the nightly job.
+- Maps: zoom.
+  - Pinch to zoom up to about 3× and drag the zoomed map with one finger; double-tap zooms in at that spot; a "⤢ Reset" button appears while zoomed in.
+  - Dots and labels keep their size while the map grows, so neighbours separate.
+  - One-finger dragging only moves the map while zoomed in; otherwise the page scrolls as usual.
+  - Second tap on a list row zooms in and centres on that place instead of only scrolling up; ISS and Tiangong stay followed as they move.
+  - Solar map: an "Inner" toggle redraws Mercury to the asteroid belt with recalculated distances.
+  - Earth, Moon and Mars images redrawn at higher resolution so they stay sharp when zoomed (Mars from scripts/make-mars-map.py; Earth and Moon recreated the same way).
 
 ## 1.4 – Links, astronaut Instagram and Time Machine playback (target: end of January 2027)
 - Official website for every mission, lander, rover, orbiter, launch site and station (the Solar map already has them from 1.2.1):
