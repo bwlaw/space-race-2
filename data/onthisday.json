@@ -805,9 +805,9 @@
  },
  "12-16": {
   "year": 2026,
-  "country": "China",
-  "rocket": "Kinetica 1",
-  "mission": "2 satellites"
+  "country": "USA",
+  "rocket": "Electron",
+  "mission": "Blizzard"
  },
  "12-17": {
   "year": 2026,
@@ -2058,10 +2058,10 @@
   "mission": "SatNet LEO Group 14"
  },
  "12-18": {
-  "year": 2025,
-  "country": "USA",
-  "rocket": "Electron",
-  "mission": "Don't Be Such A Square (STP-S30)"
+  "year": 2026,
+  "country": "China",
+  "rocket": "Long March 6A",
+  "mission": "Yaogan 50-05"
  },
  "01-22": {
   "year": 2026,
