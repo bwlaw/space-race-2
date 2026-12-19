@@ -1,3 +1,4 @@
+import * as WebBrowser from 'expo-web-browser';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
@@ -22,6 +23,12 @@ type ItemProps = {
   inUse: string;
   note: string;
   extra?: string;
+  /** Official website, shown as a link at the bottom of the open row. */
+  link?: string;
+  /** Rows without a flag (planets). */
+  hideFlag?: boolean;
+  /** Dot colour instead of the standard dot styles. */
+  dotColor?: string;
 };
 
 function MiniHelmet() {
@@ -35,7 +42,7 @@ function MiniHelmet() {
   );
 }
 
-export function ItemRow({ on, onPress, name, sub, country, code, dot, accent, kind, inUse, note, helmets = 0, crew, extra }: ItemProps) {
+export function ItemRow({ on, onPress, name, sub, country, code, dot, accent, kind, inUse, note, helmets = 0, crew, extra, link, hideFlag, dotColor }: ItemProps) {
   const dotStyle =
     dot === 'mars'
       ? { backgroundColor: C.text, borderWidth: 2.5, borderColor: C.sky }
@@ -44,12 +51,13 @@ export function ItemRow({ on, onPress, name, sub, country, code, dot, accent, ki
         : dot === 'crewed'
           ? { backgroundColor: C.text, borderWidth: 2.5, borderColor: C.orange }
           : { backgroundColor: C.orange };
+  const dotFinal = dotColor ? { backgroundColor: dotColor } : dotStyle;
   const tint = accent === C.sky ? 'rgba(90,176,255,0.12)' : 'rgba(255,159,67,0.12)';
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ expanded: on }} style={[styles.item, on && { borderColor: accent, backgroundColor: tint }]}>
       <View style={styles.itemHead}>
-        <View style={[styles.rowDot, dotStyle]} />
-        <Flag country={country} code={code} width={24} />
+        <View style={[styles.rowDot, dotFinal]} />
+        {!hideFlag && <Flag country={country} code={code} width={24} />}
         <View style={styles.nameWrap}>
           <Text style={styles.rowNameFit} numberOfLines={on ? 2 : 1}>{name}</Text>
         </View>
@@ -68,13 +76,25 @@ export function ItemRow({ on, onPress, name, sub, country, code, dot, accent, ki
           {!!crew && <Text style={styles.crewLine}>{crew}</Text>}
           {!!extra && <Text style={styles.small}>{extra}</Text>}
           <Text style={styles.infoNote}>{note}</Text>
+          {!!link && <OfficialLink url={link} />}
         </View>
       )}
     </Pressable>
   );
 }
 
+/** "Official site ↗", opening in the in-app browser. */
+export function OfficialLink({ url }: { url: string }) {
+  return (
+    <Pressable onPress={() => WebBrowser.openBrowserAsync(url)} accessibilityRole="link" accessibilityLabel="Official site" hitSlop={8} style={styles.linkWrap}>
+      <Text style={styles.link}>Official site ↗</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  linkWrap: { alignSelf: 'flex-start', marginTop: 6 },
+  link: { fontSize: 14, fontWeight: '600', color: C.sky },
   item: { borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: 'rgba(13,33,71,0.8)', paddingHorizontal: 12 },
   itemHead: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   itemBody: { gap: 3, paddingBottom: 12, paddingLeft: 20 },

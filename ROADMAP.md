@@ -12,7 +12,7 @@ Rhythm: one larger update about every two weeks after launch. Dates are targets,
 - One common font for all numbers across the app.
 - Live altitude for the ISS on the In Space header.
 
-## 1.2 – Solar system (built December 2026)
+## 1.2 – Solar system (live since 18 December 2026)
 - Maps: fourth tab "Solar" (Solar system) with live planet positions and active deep-space missions (Europa Clipper, Juice, BepiColombo, Psyche, Lucy, Tianwen-2, Parker, Solar Orbiter, Voyager 1 and 2).
 - Spacecraft positions daily from NASA JPL Horizons via the nightly job; mission details as a hand-checked list.
 - Moon and Mars: when an orbiter that is still in use is selected, a small dot marks it on the dashed orbit ring.
@@ -24,7 +24,16 @@ Rhythm: one larger update about every two weeks after launch. Dates are targets,
   - Spacecraft on their way: after launch and before docking, a flight is shown as "On the way to the ISS" (or Tiangong) with the time since launch, then switches to "Docked".
   - Data: Launch Library docking records for docked spacecraft; recent launches of known visiting vehicles for those still on the way.
 
-## 1.3 – Satellites (target: early January 2027)
+## 1.2.1 – Solar system details (built, release planned for early January 2027)
+- Planets: tapping a planet opens an info card (distance from the Sun, length of a year and a day, number of moons, a short fact, which countries have reached it), and the planets get their own list below the missions.
+- Past missions: a new list of successful missions that have ended, newest first, e.g. Juno, Cassini–Huygens, Rosetta, Dawn, MESSENGER, Galileo, Hayabusa, Akatsuki, Chang'e 2, Magellan, Venera, Pioneer 10 and 11, Mariner 10.
+  - Each with country flag, years, what it achieved and where it ended ("Ended at Saturn, 2017").
+  - Selecting one marks the planet or body it explored on the map; there is no live position.
+- Links: "Official site ↗" at the bottom of every mission and planet card (agency mission pages, NASA's NSSDCA archive for older missions), opening in the in-app browser.
+- Lists show the first 10 missions, with a "Show more missions" button for the rest (as for the orbiters).
+- The date of the NASA position update moves out of the overview card to its own line below the tiles ("Positions updated 19 December 2026"), as on the Race screen.
+
+## 1.3 – Satellites (target: mid-January 2027)
 - Space Race: third metric "Satellites" (countries: active satellites per country; companies: SpaceX Starlink, Eutelsat OneWeb, Amazon Kuiper, Planet, Qianfan, Spire, Iridium, other companies).
 - Space Race: Countries | Companies switch for the whole race (Milestones, Launches and Satellites).
   - Design: a quiet grey word with a swap symbol in the top-right corner ("Countries ⇄" / "Companies ⇄"); the title stays "Space Race"; the "… leads" line names the leading country or company.
@@ -43,8 +52,8 @@ Rhythm: one larger update about every two weeks after launch. Dates are targets,
 - History: satellites in orbit per country over time.
 - Data: CelesTrak satellite catalogue and constellation groups via the nightly job.
 
-## 1.4 – Links and Time Machine playback (target: mid-January 2027)
-- Official website for every mission, lander, rover, orbiter, launch site and station:
+## 1.4 – Links and Time Machine playback (target: end of January 2027)
+- Official website for every mission, lander, rover, orbiter, launch site and station (the Solar map already has them from 1.2.1):
   - shown as a "Official site ↗" link at the bottom of each info card and dropdown, opening in the in-app browser;
   - agency pages from NASA, ESA, CNSA, ISRO, JAXA and Roscosmos where they exist;
   - for Soviet-era and ended missions without their own page, NASA's spacecraft archive (NSSDCA) as the official fallback;

@@ -3,10 +3,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Path, Polygon, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 
 import { Flag } from '@/components/flag';
-import { ItemRow } from '@/components/item-row';
+import { ItemRow, OfficialLink } from '@/components/item-row';
 import { Section } from '@/components/section';
 import { C } from '@/constants/theme';
 import { MISSIONS, SOLAR_INFO } from '@/data/deepspace';
+import { PAST_MISSIONS, PLANET_INFO, type FlagRef } from '@/data/solar-extra';
 import { HOUR, useRemote } from '@/lib/remote';
 import {
   DEEPSPACE_URL,
@@ -32,6 +33,18 @@ const LABELLED: Planet[] = ['Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Nep
 const pathOf = (pts: [number, number][]) =>
   pts.map(([x, y], i) => { const p = toScreen(x, y); return `${i ? 'L' : 'M'}${p.px.toFixed(1)} ${p.py.toFixed(1)}`; }).join('');
 
+const FIRST = 10;
+
+function Flags({ flags, label }: { flags: FlagRef[]; label?: string }) {
+  if (!flags.length) return null;
+  return (
+    <View style={styles.infoFlags}>
+      {!!label && <Text style={styles.flagLabel}>{label}</Text>}
+      {flags.map((f) => <Flag key={f.country ?? f.code} country={f.country} code={f.code} width={27} label />)}
+    </View>
+  );
+}
+
 const dayText = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /**
@@ -41,6 +54,10 @@ const dayText = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 
 export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => void }) {
   const [sel, setSel] = useState<string | null>(null);
   const [openList, setOpenList] = useState(true);
+  const [openPast, setOpenPast] = useState(true);
+  const [openPlanets, setOpenPlanets] = useState(true);
+  const [allActive, setAllActive] = useState(false);
+  const [allPast, setAllPast] = useState(false);
   const deep = useRemote('deepspace-v1', DEEPSPACE_URL, 6 * HOUR, parseDeepSpace);
   const day = Math.floor(now / 86400000);
   const dayMs = day * 86400000;
@@ -58,6 +75,11 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
   });
   const placed = rows.filter((r) => r.screen);
   const cur = rows.find((r) => r.m.key === sel) ?? null;
+  // Keys: active missions by their own key, planets as "p:Mars", past missions as "x:juno".
+  const curPlanet = sel?.startsWith('p:') ? PLANET_INFO.find((i) => `p:${i.planet}` === sel) ?? null : null;
+  const curPast = sel?.startsWith('x:') ? PAST_MISSIONS.find((m) => `x:${m.key}` === sel) ?? null : null;
+  const marked = curPlanet?.planet ?? (curPast && curPast.target !== 'belt' && curPast.target !== 'sun' ? curPast.target : null);
+  const markColor = curPlanet ? C.sky : C.orange;
   const farthest = [...placed].sort((a, b) => (b.fromEarth ?? 0) - (a.fromEarth ?? 0))[0] ?? null;
   const signal = farthest?.fromEarth ? signalTime(farthest.fromEarth) : null;
 
@@ -67,10 +89,19 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
     return `${kmText(r.fromEarth)} from Earth, radio signal ${s.value} ${s.unit}`;
   };
 
+  const onMap = (key: string) =>
+    key.startsWith('p:') ? true : key.startsWith('x:') ? !!PAST_MISSIONS.find((m) => `x:${m.key}` === key)?.target : !!rows.find((r) => r.m.key === key)?.screen;
   const pick = (key: string, fromList: boolean) => {
     if (sel !== key) setSel(key);
-    else if (fromList && rows.find((r) => r.m.key === key)?.screen) onShowMap();
+    else if (fromList && onMap(key)) onShowMap();
     else setSel(null);
+  };
+  const planetLine = (p: (typeof PLANET_INFO)[number]) => {
+    if (p.planet === 'Earth') return '';
+    const pos = planets.find((x) => x.p === p.planet)!.pos;
+    const d = distance(pos, earth);
+    const s = signalTime(d);
+    return `Today ${kmText(d)} from Earth, light takes ${s.value} ${s.unit}`;
   };
 
   const belt = [ringRadius(2.2), ringRadius(3.3)];
@@ -79,7 +110,7 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
   type Box = { x0: number; y0: number; x1: number; y1: number };
   const hits = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
   const planetLabels = planets
-    .filter(({ p }) => LABELLED.includes(p))
+    .filter(({ p }) => LABELLED.includes(p) || p === marked)
     .map(({ p, pos }) => {
       const sc = toScreen(pos[0], pos[1]);
       const anchor: 'start' | 'middle' | 'end' = sc.px > SOLAR_W - 24 ? 'end' : sc.px < 24 ? 'start' : 'middle';
@@ -135,6 +166,15 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
           ))}
           <Circle cx={SUN.x} cy={SUN.y} r={11} fill="url(#sun)" />
           <Circle cx={SUN.x} cy={SUN.y} r={3.6} fill="#FFE9A8" />
+          {curPast?.target === 'belt' && (
+            <Ellipse cx={SUN.x} cy={SUN.y} rx={((belt[0] + belt[1]) / 2) * 1.45} ry={(belt[0] + belt[1]) / 2} fill="none" stroke={C.orange} strokeOpacity={0.35} strokeWidth={belt[1] - belt[0]} />
+          )}
+          {curPast?.target === 'sun' && <Circle cx={SUN.x} cy={SUN.y} r={13} fill="none" stroke={C.orange} strokeWidth={1.5} />}
+          {marked && (() => {
+            const pos = planets.find((x) => x.p === marked)!.pos;
+            const q = toScreen(pos[0], pos[1]);
+            return <Circle cx={q.px} cy={q.py} r={planetSize(marked) + 4.5} fill="none" stroke={markColor} strokeWidth={1.5} />;
+          })()}
           {cur?.pos && cur.pos.track.length > 1 && (
             <Path d={pathOf(cur.pos.track)} fill="none" stroke={C.orange} strokeOpacity={0.7} strokeWidth={1.2} strokeDasharray="2 3" />
           )}
@@ -147,7 +187,7 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
                   const l = planetLabels.find((x) => x.p === p);
                   if (!l || hiddenLabels.has(p)) return null;
                   return (
-                    <SvgText x={l.x} y={l.y} fontSize={8} fontWeight="600" fill={C.muted} textAnchor={l.anchor}>
+                    <SvgText x={l.x} y={l.y - (p === marked ? 3 : 0)} fontSize={p === marked ? 10 : 8} fontWeight="600" fill={p === marked ? (curPlanet ? C.skySoft : C.orangeSoft) : C.muted} textAnchor={l.anchor}>
                       {p}
                     </SvgText>
                   );
@@ -176,6 +216,19 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
             </G>
           )}
         </Svg>
+        {planets.map(({ p, pos }) => {
+          const q = toScreen(pos[0], pos[1]);
+          return (
+            <Pressable
+              key={`hit-${p}`}
+              onPress={() => pick(`p:${p}`, false)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: sel === `p:${p}` }}
+              accessibilityLabel={p}
+              style={[styles.hit, { left: `${(q.px / SOLAR_W) * 100}%`, top: `${(q.py / SOLAR_H) * 100}%` }]}
+            />
+          );
+        })}
         {placed.map((r) => {
           const { px, py, edge } = r.screen!;
           const on = r.m.key === sel;
@@ -208,29 +261,46 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
 
       <Pressable
         onPress={() => setSel(null)}
-        disabled={!cur}
-        accessibilityRole={cur ? 'button' : undefined}
-        accessibilityHint={cur ? 'Closes this card' : undefined}
-        style={[styles.info, { borderColor: cur ? C.orange : C.sky }]}>
+        disabled={!sel}
+        accessibilityRole={sel ? 'button' : undefined}
+        accessibilityHint={sel ? 'Closes this card' : undefined}
+        style={[styles.info, { borderColor: cur || curPast ? C.orange : C.sky }]}>
         <View style={{ flex: 1, gap: 3 }}>
           {cur ? (
             <>
-              <View style={styles.infoFlags}>
-                {cur.m.countries.map((c) => <Flag key={c} country={c} width={27} label />)}
-              </View>
+              <Flags flags={cur.m.countries.map((c) => ({ country: c }))} />
               <Text style={styles.infoName}>{cur.m.name}</Text>
               <Text style={styles.small}>{`${cur.m.kind}, launched ${cur.m.year}`}</Text>
               <Text style={styles.inUse}>{cur.m.inUse}</Text>
               <Text style={styles.small}>{extraFor(cur)}</Text>
               <Text style={styles.infoNote}>{cur.m.note}</Text>
+              <OfficialLink url={cur.m.link} />
+            </>
+          ) : curPlanet ? (
+            <>
+              <Flags flags={curPlanet.reachedBy} label="Visited by" />
+              <Text style={styles.infoName}>{curPlanet.planet}</Text>
+              <Text style={styles.small}>{curPlanet.order}</Text>
+              <Text style={styles.inUse}>{`${curPlanet.fromSun} from the Sun`}</Text>
+              <Text style={styles.small}>{`Year ${curPlanet.year} · Day ${curPlanet.day} · ${curPlanet.moons === 1 ? '1 moon' : `${curPlanet.moons} moons`}`}</Text>
+              {curPlanet.planet !== 'Earth' && <Text style={styles.small}>{planetLine(curPlanet)}</Text>}
+              <Text style={styles.infoNote}>{curPlanet.fact}</Text>
+              <OfficialLink url={curPlanet.link} />
+            </>
+          ) : curPast ? (
+            <>
+              <Flags flags={curPast.flags} />
+              <Text style={styles.infoName}>{curPast.name}</Text>
+              <Text style={styles.small}>{`${curPast.kind}, ${curPast.years}`}</Text>
+              <Text style={styles.inUse}>{curPast.where}</Text>
+              <Text style={styles.infoNote}>{curPast.note}</Text>
+              <OfficialLink url={curPast.link} />
             </>
           ) : (
             <>
               <Text style={styles.infoName}>{SOLAR_INFO.name}</Text>
               <Text style={styles.small}>{SOLAR_INFO.kind}</Text>
-              <Text style={styles.inUse}>
-                {deep.data?.updated ? `Mission positions from NASA JPL, ${dayText(deep.data.updated)}` : deep.state === 'loading' ? 'Loading mission positions…' : 'Mission positions are not available yet'}
-              </Text>
+              <Text style={styles.inUse}>{`8 planets, ${MISSIONS.length} active and ${PAST_MISSIONS.length} past missions`}</Text>
               <Text style={styles.infoNote}>{SOLAR_INFO.note}</Text>
             </>
           )}
@@ -255,8 +325,14 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
         </View>
       </View>
 
+      <Text style={styles.updated}>
+        {deep.data?.updated
+          ? `Positions from NASA JPL, updated ${dayText(deep.data.updated)}`
+          : deep.state === 'loading' ? 'Loading mission positions…' : 'Mission positions are not available yet'}
+      </Text>
+
       <Section title="Active Missions" count={MISSIONS.length} open={openList} onToggle={() => setOpenList(!openList)}>
-        {rows.map((r) => (
+        {(allActive ? rows : rows.slice(0, FIRST)).map((r) => (
           <ItemRow
             key={r.m.key}
             on={r.m.key === sel}
@@ -270,6 +346,59 @@ export function SolarView({ now, onShowMap }: { now: number; onShowMap: () => vo
             inUse={r.m.inUse}
             extra={extraFor(r)}
             note={r.m.note}
+            link={r.m.link}
+          />
+        ))}
+        {rows.length > FIRST && (
+          <Pressable onPress={() => setAllActive(!allActive)} accessibilityRole="button" accessibilityState={{ expanded: allActive }} style={styles.moreBtn}>
+            <Text style={styles.moreText}>{allActive ? 'Show fewer' : 'Show more missions'}</Text>
+          </Pressable>
+        )}
+      </Section>
+
+      <Section title="Past Missions" count={PAST_MISSIONS.length} open={openPast} onToggle={() => setOpenPast(!openPast)}>
+        {(allPast ? PAST_MISSIONS : PAST_MISSIONS.slice(0, FIRST)).map((m) => (
+          <ItemRow
+            key={m.key}
+            on={`x:${m.key}` === sel}
+            onPress={() => pick(`x:${m.key}`, true)}
+            name={m.name}
+            sub={String(m.ended)}
+            country={m.flags[0].country}
+            code={m.flags[0].code}
+            dot="crewed"
+            accent={C.orange}
+            kind={`${m.kind}, ${m.years}`}
+            inUse={m.where}
+            note={m.note}
+            link={m.link}
+          />
+        ))}
+        {PAST_MISSIONS.length > FIRST && (
+          <Pressable onPress={() => setAllPast(!allPast)} accessibilityRole="button" accessibilityState={{ expanded: allPast }} style={styles.moreBtn}>
+            <Text style={styles.moreText}>{allPast ? 'Show fewer' : 'Show more missions'}</Text>
+          </Pressable>
+        )}
+      </Section>
+
+      <Section title="Planets" count={PLANET_INFO.length} open={openPlanets} onToggle={() => setOpenPlanets(!openPlanets)}>
+        {PLANET_INFO.map((p) => (
+          <ItemRow
+            key={p.planet}
+            on={`p:${p.planet}` === sel}
+            onPress={() => pick(`p:${p.planet}`, true)}
+            name={p.planet}
+            sub=""
+            country={null}
+            hideFlag
+            dot="sky"
+            dotColor={planetColor(p.planet)}
+            accent={C.sky}
+            kind={p.order}
+            inUse={`${p.fromSun} from the Sun`}
+            extra={`Year ${p.year} · Day ${p.day} · ${p.moons === 1 ? '1 moon' : `${p.moons} moons`}`}
+            note={p.fact}
+            link={p.link}
           />
         ))}
       </Section>
@@ -281,7 +410,7 @@ const styles = StyleSheet.create({
   map: { width: '100%', aspectRatio: SOLAR_W / SOLAR_H, marginVertical: 4 },
   hit: { position: 'absolute', width: 24, height: 24, marginLeft: -12, marginTop: -12, alignItems: 'center', justifyContent: 'center' },
   info: { minHeight: 168, flexDirection: 'row', gap: 12, alignItems: 'flex-start', borderWidth: 1, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: 'rgba(13,33,71,0.9)' },
-  infoFlags: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginBottom: 4 },
+  infoFlags: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5, marginBottom: 4 },
   infoName: { fontSize: 16, fontWeight: '600', color: C.text },
   inUse: { fontSize: 13, fontWeight: '600', color: C.skySoft },
   infoNote: { fontSize: 13, lineHeight: 19, color: C.text },
@@ -289,5 +418,9 @@ const styles = StyleSheet.create({
   tiny: { fontSize: 11, color: C.muted },
   stats: { flexDirection: 'row', gap: 8 },
   stat: { flex: 1, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
+  updated: { fontSize: 12, color: C.muted, marginTop: -2 },
+  flagLabel: { fontSize: 12, color: C.muted, marginRight: 2 },
+  moreBtn: { height: 44, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
+  moreText: { fontSize: 14, fontWeight: '600', color: C.text },
   statValue: { fontWeight: '700', fontSize: 18, color: C.text, fontVariant: ['tabular-nums'] },
 });
