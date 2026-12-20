@@ -1,4 +1,7 @@
-import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold, useFonts } from '@expo-google-fonts/space-grotesk';
+// Only the two weights used, so the other 14 are not bundled.
+import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
+import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
+import { useFonts } from 'expo-font';
 import { DarkTheme, ThemeProvider } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import * as SplashScreen from 'expo-splash-screen';
@@ -17,7 +20,7 @@ Notifications.setNotificationHandler({
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: C.bg, card: C.bg, primary: C.sky } };
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ SpaceGrotesk_500Medium, SpaceGrotesk_700Bold });
+  const [loaded] = useFonts({ PlusJakartaSans_500Medium, PlusJakartaSans_700Bold });
 
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();

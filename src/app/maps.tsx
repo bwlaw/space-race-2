@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: 8 },
   stat: { flex: 1, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.card },
   statValue: { fontWeight: '700', fontSize: 18, color: C.text, fontVariant: ['tabular-nums'] },
-  h2: { fontFamily: F.display, fontSize: 22, color: C.text, marginTop: 6 },
+  h2: { fontFamily: F.display, fontSize: 22, color: C.text, marginTop: 6, letterSpacing: -0.4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: 'rgba(13,33,71,0.8)' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginTop: 6 },
   sectionRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },

@@ -18,8 +18,9 @@ export const C = {
 } as const;
 
 export const F = {
-  display: 'SpaceGrotesk_700Bold',
-  displayMedium: 'SpaceGrotesk_500Medium',
+  // Plus Jakarta Sans, as on the website; body text stays the system font (SF Pro), also as on the website.
+  display: 'PlusJakartaSans_700Bold',
+  displayMedium: 'PlusJakartaSans_500Medium',
   body: Platform.select({ ios: 'System', default: undefined }),
 } as const;
 

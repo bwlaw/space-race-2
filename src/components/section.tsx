@@ -31,6 +31,6 @@ export function Section({ title, count, open, onToggle, children, hideCount }: {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginTop: 6 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  title: { fontFamily: F.display, fontSize: 22, color: C.text, flexShrink: 1 },
+  title: { fontFamily: F.display, fontSize: 22, color: C.text, flexShrink: 1, letterSpacing: -0.4 },
   count: { fontSize: 13, color: C.muted },
 });

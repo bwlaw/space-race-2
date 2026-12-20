@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   relaunch: { height: 44, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: C.muted, backgroundColor: 'transparent', justifyContent: 'center' },
   relaunchText: { fontSize: 14, fontWeight: '600', color: C.muted },
   listHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  h2: { fontFamily: F.display, fontSize: 22, color: C.text, flexShrink: 1 },
+  h2: { fontFamily: F.display, fontSize: 22, color: C.text, flexShrink: 1, letterSpacing: -0.4 },
   allBtn: { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: C.line, justifyContent: 'center' },
   allBtnText: { fontSize: 13, fontWeight: '600', color: C.sky },
   moreBtn: { height: 44, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },

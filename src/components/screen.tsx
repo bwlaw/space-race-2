@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   content: { paddingHorizontal: 20, gap: 16 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  title: { fontFamily: F.display, fontSize: 34, color: C.text, letterSpacing: -0.5 },
+  title: { fontFamily: F.display, fontSize: 34, color: C.text, letterSpacing: -1 },
   pill: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   pillText: { fontSize: 12, color: C.muted },
 });
