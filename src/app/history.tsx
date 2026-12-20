@@ -18,6 +18,7 @@ import { formatNumber } from '@/lib/race';
 import { HOUR, useRemote } from '@/lib/remote';
 import { ON_THIS_DAY_URL, parseOnThisDay, parseStats, STATS_URL } from '@/lib/stats';
 
+const WEBSITE_URL = 'https://bwlaw.github.io/space-race-2/';
 const PRIVACY_URL = 'https://bwlaw.github.io/space-race-2/privacy.html';
 const SUPPORT_URL = 'https://github.com/bwlaw/space-race-2/issues';
 const CONTACT_URL = 'https://www.instagram.com/space_race_2';
@@ -209,6 +210,9 @@ export default function HistoryScreen() {
           <Text style={styles.aboutText}>{`Space Race 2.0, version ${Constants.expoConfig?.version ?? '1.0.0'}`}</Text>
           <Text style={styles.small}>Launch, crew and statistics data: Launch Library 2 by The Space Devs. Station orbits: CelesTrak. Milestones and dates compiled for this app, which also sets the points for each milestone.</Text>
           <Text style={styles.small}>The app collects no personal data. Reminders are scheduled on your phone only.</Text>
+          <Pressable onPress={() => WebBrowser.openBrowserAsync(WEBSITE_URL)} accessibilityRole="link" hitSlop={6}>
+            <Text style={styles.link}>Website</Text>
+          </Pressable>
           <Pressable onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)} accessibilityRole="link" hitSlop={6}>
             <Text style={styles.link}>Privacy policy</Text>
           </Pressable>
