@@ -17,7 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#ffffff}
-@media (max-width: 640px){.nav-link{display:none}}
+@media (max-width: 640px){.nav-link{display:none}.stores{flex-wrap:nowrap !important;gap:10px !important}.store{flex:1 1 0;min-width:0;padding:10px 12px !important;gap:8px !important;white-space:nowrap}.store svg{width:20px;height:20px;flex:none}.store-small{font-size:10.5px !important}.store-big{font-size:clamp(14px,4.3vw,17px) !important}}
+@media (max-width: 380px){header>a{gap:8px !important}header>a span{font-size:17px !important}header nav a{padding:10px 14px !important;font-size:14px}}
 a{color:#1747d6}a:hover{color:#0f2f99}
 </style>
 </head>
@@ -39,17 +40,16 @@ a{color:#1747d6}a:hover{color:#0f2f99}
 
 <section id="top" style="max-width: 1200px; margin: 0 auto; padding: clamp(40px, 7vw, 72px) clamp(20px, 4vw, 32px) clamp(56px, 8vw, 96px); display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
 <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
-<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1747d6">Launch tracker · iOS · Android soon</p>
 <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: clamp(42px, 9vw, 68px); line-height: 1.04; letter-spacing: -0.03em">Follow the New<br>Space Race</h1>
 <p style="margin: 0; font-size: clamp(17px, 2.2vw, 20px); line-height: 1.55; color: #46546f; max-width: 560px">Every launch, every milestone, every mission. See who's ahead, who's in orbit right now, and where we're heading next across the solar system.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 14px">
-<a target="_blank" rel="noopener" href="https://apps.apple.com/app/id6830752651" style="display: flex; align-items: center; gap: 12px; background: #0b1733; color: #ffffff; text-decoration: none; padding: 12px 22px; border-radius: 14px; min-height: 44px">
+<div class="stores" style="display: flex; flex-wrap: wrap; gap: 14px">
+<a class="store" target="_blank" rel="noopener" href="https://apps.apple.com/app/id6830752651" style="display: flex; align-items: center; gap: 12px; background: #0b1733; color: #ffffff; text-decoration: none; padding: 12px 22px; border-radius: 14px; min-height: 44px">
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect><path d="M10.5 18.5h3"></path></svg>
-<span style="display: flex; flex-direction: column; line-height: 1.15"><span style="font-size: 12px; color: #c9d3e6">Download on the</span><span style="font-size: 18px; font-weight: 600">App Store</span></span>
+<span style="display: flex; flex-direction: column; line-height: 1.15"><span class="store-small" style="font-size: 12px; color: #c9d3e6">Download on the</span><span class="store-big" style="font-size: 18px; font-weight: 600">App Store</span></span>
 </a>
-<a href="#follow" style="display: flex; align-items: center; gap: 12px; background: #ffffff; color: #0b1733; text-decoration: none; padding: 12px 22px; border-radius: 14px; border: 1.5px solid #c9d3e6; min-height: 44px">
+<a class="store" href="#follow" style="display: flex; align-items: center; gap: 12px; background: #ffffff; color: #0b1733; text-decoration: none; padding: 12px 22px; border-radius: 14px; border: 1.5px solid #c9d3e6; min-height: 44px">
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0b1733" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3.5l13 8.5-13 8.5z"></path></svg>
-<span style="display: flex; flex-direction: column; line-height: 1.15"><span style="font-size: 12px; color: #5a6782">Coming soon to</span><span style="font-size: 18px; font-weight: 600">Google Play</span></span>
+<span style="display: flex; flex-direction: column; line-height: 1.15"><span class="store-small" style="font-size: 12px; color: #5a6782">Coming soon to</span><span class="store-big" style="font-size: 18px; font-weight: 600">Google Play</span></span>
 </a>
 </div>
 <a target="_blank" rel="noopener" href="https://www.instagram.com/space_race_2/" style="display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; width: fit-content">
