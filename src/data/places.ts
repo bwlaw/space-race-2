@@ -60,8 +60,14 @@ export const PLACES: Record<Body, Place[]> = {
     { name: 'Chang’e 4', country: 'China', lon: 177.6, lat: -45.4, dx: -9, dy: 4, anchor: 'end', sub: '2019', kind: 'Lander and rover', inUse: 'In use since January 2019', note: 'First landing on the far side, in Von Kármán crater. Its Yutu-2 rover has driven well over a kilometre.', year: 2019 },
   ],
   Mars: [
+    { name: 'Mars 3', country: 'Russia', lon: -158, lat: -45, dx: 9, dy: 4, anchor: 'start', sub: '1971', kind: 'Lander', inUse: 'In use December 1971, for about 20 seconds', note: 'The first spacecraft to land softly on Mars. It began sending a picture, then fell silent after about 20 seconds, probably because of a dust storm.', year: 1971 },
+    { name: 'Viking 2', country: 'USA', lon: -134.3, lat: 48.0, dx: -9, dy: 4, anchor: 'end', sub: '1976', kind: 'Lander', inUse: 'In use 1976–1980', note: 'Landed on Utopia Planitia, far north of Viking 1, and photographed frost on the ground during the Martian winter.', year: 1976 },
+    { name: 'Mars Pathfinder', country: 'USA', lon: -33.2, lat: 19.1, dx: 9, dy: 6, anchor: 'start', sub: '1997', kind: 'Lander and rover', inUse: 'In use July–September 1997', note: 'Bounced down on airbags in Ares Vallis and released Sojourner, the first rover to drive on Mars.', year: 1997, label: false },
+    { name: 'Spirit', country: 'USA', lon: 175.5, lat: -14.6, dx: -9, dy: 7, anchor: 'end', sub: '2004', kind: 'Rover', inUse: 'In use 2004–2010', note: 'Opportunity’s twin explored Gusev crater and found signs of ancient hot springs. It got stuck in soft sand in 2009.', year: 2004 },
+    { name: 'Phoenix', country: 'USA', lon: -125.7, lat: 68.2, dx: 9, dy: 4, anchor: 'start', sub: '2008', kind: 'Lander', inUse: 'In use May–November 2008', note: 'Landed on the Arctic plains near the north pole and dug down to water ice just below the surface.', year: 2008 },
+    { name: 'InSight', country: 'USA', lon: 135.6, lat: 4.5, dx: -9, dy: -5, anchor: 'end', sub: '2018', kind: 'Lander', inUse: 'In use 2018–2022', note: 'Listened to the inside of Mars from Elysium Planitia. It recorded more than 1,300 marsquakes and measured the size of the planet’s core.', year: 2018 },
     { name: 'Viking 1', country: 'USA', lon: -48, lat: 22.3, dx: -9, dy: 4, anchor: 'end', sub: '1976', kind: 'Lander', inUse: 'In use 1976–1982', note: 'First successful US landing on Mars, in Chryse Planitia. It took the first clear photos from the surface of Mars.', year: 1976 },
-    { name: 'Opportunity', country: 'USA', lon: -5.5, lat: -1.9, dx: 9, dy: 4, anchor: 'start', sub: '2004', kind: 'Rover', inUse: 'In use 2004–2018', note: 'Drove across Meridiani Planum for more than 14 years. Its 45 km are still the record for driving on another world.', year: 2004 },
+    { name: 'Opportunity', country: 'USA', lon: -5.5, lat: -1.9, dx: -9, dy: 4, anchor: 'end', sub: '2004', kind: 'Rover', inUse: 'In use 2004–2018', note: 'Drove across Meridiani Planum for more than 14 years. Its 45 km are still the record for driving on another world.', year: 2004 },
     { name: 'Perseverance', country: 'USA', lon: 77.5, lat: 18.4, dx: -9, dy: -4, anchor: 'end', sub: '2021', kind: 'Rover', inUse: 'In use since 2021', note: 'Collecting rock samples in Jezero crater, an ancient lake bed. It brought Ingenuity, the first helicopter to fly on another planet.', year: 2021 },
     { name: 'Zhurong', country: 'China', lon: 109.9, lat: 25.1, dx: 9, dy: -2, anchor: 'start', sub: '2021', kind: 'Rover', inUse: 'In use 2021–2022', note: 'China’s first Mars rover, exploring Utopia Planitia. It drove almost 2 km before going into hibernation in 2022.', year: 2021 },
     { name: 'Curiosity', country: 'USA', lon: 137.4, lat: -4.6, dx: -9, dy: 4, anchor: 'end', sub: '2012', kind: 'Rover', inUse: 'In use since 2012', note: 'Climbing Mount Sharp inside Gale crater. It showed that Mars once had conditions that could have supported microbes.', year: 2012 },
@@ -74,7 +80,7 @@ export const BODY_STATS: Record<Body | 'ISS' | 'Tiangong' | 'Both', { label: str
   Both: [{ label: 'ISS altitude', value: '~400', unit: 'km' }, { label: 'Tiangong', value: '~390', unit: 'km' }, { label: 'One orbit', value: '~92', unit: 'minutes each' }],
   Earth: [],
   Moon: [{ label: 'Distance', value: '~384,000', unit: 'km' }, { label: 'Travel time', value: '~3', unit: 'days' }, { label: 'Sites shown', value: '10', unit: 'landings' }],
-  Mars: [{ label: 'Distance', value: '55–400', unit: 'million km' }, { label: 'Travel time', value: '7–9', unit: 'months' }, { label: 'Sites shown', value: '5', unit: 'landings' }],
+  Mars: [{ label: 'Distance', value: '55–400', unit: 'million km' }, { label: 'Travel time', value: '7–9', unit: 'months' }, { label: 'Sites shown', value: '11', unit: 'landings' }],
 };
 
 export type InfoCard = { name: string; countries: Country[]; codes?: string[]; kind: string; inUse: string; note: string };
