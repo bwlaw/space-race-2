@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T10:51:56.278Z",
+  "updated": "2026-12-24T10:56:13.805Z",
   "source": "Launch Library 2 by The Space Devs",
   "fiveYearStart": "2022-01-01",
   "periods": {
@@ -95,8 +95,8 @@
         "rocket": "Ariane 64"
       },
       "India": {
-        "launches": 5,
-        "successRate": 80,
+        "launches": 4,
+        "successRate": 75,
         "rocket": "GSLV Mk II"
       },
       "Japan": {
@@ -107,15 +107,15 @@
     }
   },
   "lastWeek": {
-    "USA": 4,
+    "USA": 2,
     "China": 3,
-    "Russia": 1,
+    "Russia": 0,
     "Europe": 0,
     "India": 0,
     "Japan": 0
   },
   "world": {
-    "lastWeek": 9,
+    "lastWeek": 6,
     "launches": 7711,
     "successRate": 93,
     "crewed": 375,
