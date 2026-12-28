@@ -74,19 +74,24 @@ Rhythm: one larger update about every two weeks after launch. Dates are targets,
   - Bars and the milestone list update as it runs; tap again to pause; dragging the slider stops playback.
   - Respects the system "Reduce Motion" setting by moving in larger steps.
 
-## 1.5 – Predictions and moon rocks (target: February 2027)
-- Space Race: a "Predictions" section with questions the app can resolve automatically from its own data.
-  - Long-term milestones (e.g. next crewed Moon landing, first humans on Mars), monthly questions (e.g. who launches most this month) and single launches (e.g. will the next Starship flight reach its planned orbit, will a launch happen on its planned day).
-  - Correct predictions earn moon rocks; long shots earn more than favourites.
-  - A moon-rock counter at the top of Space Race.
-- Collection: moon rocks unlock samples named after real sample-return missions (Apollo 11, Luna 16, Chang'e 5, later a Mars sample); later possibly cosmetic extras such as rocket designs for the lanes.
+## 1.5 – Predictions via Manifold (target: February 2027)
+- Space Race: a "Predictions" section showing community forecasts from Manifold Markets (play money only, no real-money stakes) for the big milestones of the race.
+  - 5–10 markets created and maintained on Manifold by Space Race 2.0, e.g. next crewed Moon landing and by which country, Artemis III launch year, China's first crewed lunar landing before 2030, first humans on Mars, who launches most this year.
+  - Each question shows the current probability, a small trend arrow and "Predict on Manifold ↗", opening in the in-app browser.
+  - Resolution, accounts and scoring are handled by Manifold; the app only displays.
+- Data and privacy:
+  - The nightly job fetches the probabilities from Manifold's public API and writes them into the app's data file; the app never contacts Manifold itself, so users' IP addresses are not shared (privacy label stays "Data Not Collected").
+  - The privacy policy's "Links to other websites" section covers the Manifold links.
 - Rules:
-  - No stakes and no purchases: rocks can only be won, never lost or bought; always called "Predictions", never betting.
-  - Everything stored on the phone, no account, no new data collected (privacy label stays "Data Not Collected").
-  - Only questions the app's data can decide (launch results, crew flights, nightly statistics).
-- A shared leaderboard would be a separate later step, as it needs accounts and a server.
+  - Always called "Predictions" or "forecasts", never betting; no mention of buying Mana in the app.
+  - Check the App Store age-rating questions when submitting.
+- Test phase: after a few weeks, check how many people trade on the markets (Manifold shows traders per market). Strong interest → own moon-rock system (see Later ideas).
 
 ## Later ideas
+- Own predictions with moon rocks (moved from 1.5, only if the Manifold test shows real interest):
+  - Questions the app resolves from its own data; correct predictions earn moon rocks, long shots more than favourites; moon-rock counter at the top of Space Race.
+  - Moon rocks unlock samples named after sample-return missions (Apollo 11, Luna 16, Chang'e 5, later a Mars sample).
+  - No stakes and no purchases; everything stored on the phone, no account; a shared leaderboard would need accounts and a server.
 - Solar system time slider: move planets and probes forward to their arrival dates (moved from 1.2).
 - In Space: "Explore the station" for the ISS and Tiangong.
   - A schematic of each station with tappable modules: name, country, year added and purpose (ISS e.g. Zarya, Unity, Zvezda, Destiny, Columbus, Kibo, Cupola, Nauka; Tiangong: Tianhe, Wentian, Mengtian).
