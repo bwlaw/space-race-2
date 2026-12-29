@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T11:54:11.919Z",
+  "updated": "2026-12-29T11:41:50.883Z",
   "source": "Launch Library 2 by The Space Devs",
   "fiveYearStart": "2022-01-01",
   "periods": {
@@ -23,7 +23,7 @@
         "astronauts": 138
       },
       "Europe": {
-        "launches": 353,
+        "launches": 354,
         "successRate": 94,
         "crewed": 0,
         "astronauts": 77
@@ -58,7 +58,7 @@
         "rocket": "Soyuz 2.1a"
       },
       "Europe": {
-        "launches": 30,
+        "launches": 31,
         "successRate": 90,
         "rocket": "Vega-C"
       },
@@ -85,12 +85,12 @@
         "rocket": "Long March 6A"
       },
       "Russia": {
-        "launches": 21,
+        "launches": 20,
         "successRate": 100,
-        "rocket": "Soyuz 2.1b/Fregat-M"
+        "rocket": "Soyuz 2.1b"
       },
       "Europe": {
-        "launches": 8,
+        "launches": 9,
         "successRate": 100,
         "rocket": "Ariane 64"
       },
@@ -107,16 +107,16 @@
     }
   },
   "lastWeek": {
-    "USA": 2,
-    "China": 4,
+    "USA": 1,
+    "China": 3,
     "Russia": 1,
     "Europe": 1,
     "India": 0,
     "Japan": 0
   },
   "world": {
-    "lastWeek": 10,
-    "launches": 7721,
+    "lastWeek": 8,
+    "launches": 7722,
     "successRate": 93,
     "crewed": 375,
     "astronauts": 797
