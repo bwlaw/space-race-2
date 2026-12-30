@@ -89,7 +89,6 @@ a{color:#1747d6}a:hover{color:#0f2f99}
 <section style="background: #0b1733; color: #ffffff; padding: clamp(40px, 7vw, 72px) clamp(20px, 4vw, 32px)">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
 <div style="display: flex; flex-direction: column; gap: 12px">
-<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8fb4ff">Race Stats</p>
 <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(38px, 7vw, 60px); line-height: 1.05; letter-spacing: -0.03em">The Space Race in <span data-year>this year</span></h1>
 <p style="margin: 0; font-size: 17px; color: #b9c5dd" data-updated>Loading the latest data…</p>
 <div class="years" role="group" aria-label="Year" data-years hidden></div>
@@ -184,7 +183,7 @@ a{color:#1747d6}a:hover{color:#0f2f99}
     $$('[data-year]').forEach(function (n) { n.textContent = year; });
     var upd = new Date(data.updated);
     var fin = !!data.final;
-    $('[data-updated]').textContent = fin ? 'Final numbers: every launch up to 31 December ' + year + ', 24:00 UTC · Launch Library 2' : 'Updated ' + timeFmt.format(upd) + ' · Launch Library 2';
+    $('[data-updated]').textContent = fin ? 'Final numbers: every launch up to 31 December ' + year + ', 24:00 UTC' : 'Updated ' + timeFmt.format(upd);
     $('[data-next-card]').hidden = fin;
     $('[data-people-label]').textContent = fin ? 'people in space at year end' : 'people in space right now';
     $('[data-world-label]').textContent = 'launches worldwide ' + (fin ? 'in ' + year : 'this year');
