@@ -1,4 +1,5 @@
-// Builds data/mission-log.json for the Mission Log page on spacerace2.ch.
+// Builds data/mission-log-<year>.json and data/mission-log-years.json for the Mission Log page on spacerace2.ch.
+// A finished year is frozen in the first week of January with every launch up to 31 December 24:00 UTC.
 // Runs every few hours on GitHub Actions. About 10 requests per run, spaced out
 // to stay inside the free Launch Library 2 tier (about 15 requests per hour).
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -88,14 +89,19 @@ function parsePeople(results) {
   return out;
 }
 
-async function main() {
-  const now = new Date();
-  const year = now.getUTCFullYear();
-  const yearStart = new Date(Date.UTC(year, 0, 1));
-  const prevStart = new Date(Date.UTC(year - 1, 0, 1));
+async function readJson(path, fallback) {
+  try {
+    return JSON.parse(await readFile(path, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
 
-  // 1. Every launch since 1 January last year, for this year and last year's comparison.
-  const launches = await all(`${BASE}/launches/previous/?mode=normal&limit=100&ordering=net&net__gte=${prevStart.toISOString()}`);
+// Counts for one calendar year from the shared launch lists.
+function yearSummary(year, launches, crewedRaw) {
+  const start = Date.UTC(year, 0, 1);
+  const end = Date.UTC(year + 1, 0, 1);
+  const prevStart = Date.UTC(year - 1, 0, 1);
   const thisYear = zero();
   const prevYear = zero();
   const months = Object.fromEntries(COUNTRIES.map((c) => [c, Array(12).fill(0)]));
@@ -103,26 +109,38 @@ async function main() {
   const world = { thisYear: 0, prevYear: 0 };
   for (const l of launches) {
     if (!ATTEMPT.has(l.status?.abbrev)) continue;
-    const t = new Date(l.net);
+    const t = Date.parse(l.net);
     const c = countryFromCode(codeOf(l));
-    if (t >= yearStart) {
+    const m = new Date(t).getUTCMonth();
+    if (t >= start && t < end) {
       world.thisYear += 1;
-      worldMonths[t.getUTCMonth()] += 1;
+      worldMonths[m] += 1;
       if (c) {
         thisYear[c] += 1;
-        months[c][t.getUTCMonth()] += 1;
+        months[c][m] += 1;
       }
-    } else if (t >= prevStart) {
+    } else if (t >= prevStart && t < start) {
       world.prevYear += 1;
       if (c) prevYear[c] += 1;
     }
   }
-
-  // 2. Crewed orbital launches this year, for the milestones timeline.
-  const crewedRaw = await all(`${BASE}/launches/previous/?mode=normal&limit=100&ordering=net&is_crewed=true&include_suborbital=false&net__gte=${yearStart.toISOString()}`);
   const crewed = crewedRaw
-    .filter((l) => ATTEMPT.has(l.status?.abbrev))
+    .filter((l) => ATTEMPT.has(l.status?.abbrev) && Date.parse(l.net) >= start && Date.parse(l.net) < end)
     .map((l) => ({ net: l.net, country: countryFromCode(codeOf(l)), rocket: l.rocket?.configuration?.name ?? 'Rocket', mission: cleanMission(l.mission?.name ?? l.name) }));
+  return { launches: { thisYear, prevYear, world, months, worldMonths }, crewed };
+}
+
+async function main() {
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  // In the first week of January, last year is counted once more up to 31 December 24:00 UTC, then frozen.
+  const finalizePrev = now.getUTCMonth() === 0 && now.getUTCDate() <= 7;
+  const from = new Date(Date.UTC(year - (finalizePrev ? 2 : 1), 0, 1));
+
+  // 1. Every launch since 1 January of the comparison year.
+  const launches = await all(`${BASE}/launches/previous/?mode=normal&limit=100&ordering=net&net__gte=${from.toISOString()}`);
+  // 2. Crewed orbital launches in the same period, for the milestones timeline.
+  const crewedRaw = await all(`${BASE}/launches/previous/?mode=normal&limit=100&ordering=net&is_crewed=true&include_suborbital=false&net__gte=${from.toISOString()}`);
 
   // 3. The next launches worldwide, for the countdown.
   const upcomingRaw = (await get(`${BASE}/launches/upcoming/?mode=normal&limit=12&hide_recent_previous=true`)).results ?? [];
@@ -139,20 +157,44 @@ async function main() {
   // 4. Everyone in space right now.
   const people = parsePeople((await get(`${BASE}/expeditions/?is_active=true&mode=detailed&limit=20`)).results ?? []);
 
-  const log = {
-    updated: now.toISOString(),
-    source: 'Launch Library 2 by The Space Devs',
-    year,
-    countries: COUNTRIES,
-    launches: { thisYear, prevYear, world, months, worldMonths },
-    crewed,
-    milestones: await milestonesOf(year),
-    upcoming,
-    people,
-  };
   await mkdir('data', { recursive: true });
-  await writeFile('data/mission-log.json', `${JSON.stringify(log, null, 1)}\n`);
-  console.log(`Wrote data/mission-log.json: ${world.thisYear} launches in ${year}, ${people.length} people in space`);
+  const base = { source: 'Launch Library 2 by The Space Devs', countries: COUNTRIES };
+  const index = await readJson('data/mission-log-years.json', { years: [] });
+  const mark = (y, final) => {
+    const e = index.years.find((x) => x.year === y);
+    if (e) e.final = final;
+    else index.years.push({ year: y, final });
+  };
+
+  // The current year, live.
+  const current = { ...base, updated: now.toISOString(), year, final: false, ...yearSummary(year, launches, crewedRaw), milestones: await milestonesOf(year), upcoming, people };
+  await writeFile(`data/mission-log-${year}.json`, `${JSON.stringify(current, null, 1)}\n`);
+  mark(year, false);
+
+  // Last year, final. People in space stay as they were in last year's last update.
+  if (finalizePrev) {
+    const prev = year - 1;
+    const old = await readJson(`data/mission-log-${prev}.json`, {});
+    const final = {
+      ...base,
+      updated: now.toISOString(),
+      year: prev,
+      final: true,
+      asOf: `${year}-01-01T00:00:00Z`,
+      ...yearSummary(prev, launches, crewedRaw),
+      milestones: await milestonesOf(prev),
+      upcoming: [],
+      people: old.people ?? [],
+      peopleAsOf: old.updated ?? null,
+    };
+    await writeFile(`data/mission-log-${prev}.json`, `${JSON.stringify(final, null, 1)}\n`);
+    mark(prev, true);
+  }
+
+  index.years.sort((a, b) => a.year - b.year);
+  index.updated = now.toISOString();
+  await writeFile('data/mission-log-years.json', `${JSON.stringify(index, null, 1)}\n`);
+  console.log(`Wrote Mission Log data for ${year}${finalizePrev ? ` and final ${year - 1}` : ''}: ${current.launches.world.thisYear} launches, ${people.length} people in space`);
 }
 
 main().catch((e) => {

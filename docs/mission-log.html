@@ -20,6 +20,7 @@ body{margin:0;background:#ffffff}
 @media (max-width: 780px){.nav-link{display:none}}
 @media (max-width: 640px){.nav-link{display:none}.stores{flex-wrap:nowrap !important;gap:10px !important}.store{flex:1 1 0;min-width:0;padding:10px 12px !important;gap:8px !important;white-space:nowrap}.store svg{width:20px;height:20px;flex:none}.store-small{font-size:10.5px !important}.store-big{font-size:clamp(14px,4.3vw,17px) !important}}
 @media (max-width: 380px){header>a{gap:8px !important}header>a span{font-size:17px !important}header nav a{padding:10px 14px !important;font-size:14px}}
+@media (max-width: 340px){header{gap:8px !important;padding-left:12px !important;padding-right:12px !important}header>a svg{width:32px;height:32px}header>a span{font-size:16px !important}header nav a{padding:10px 12px !important}}
 a{color:#1747d6}a:hover{color:#0f2f99}
 
 .ml-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px}
@@ -36,6 +37,13 @@ a{color:#1747d6}a:hover{color:#0f2f99}
 .bar-fill{position:absolute;left:0;top:0;bottom:0;background:#1747d6;border-radius:0 4px 4px 0}
 .bar-prev{position:absolute;top:-4px;bottom:-4px;width:2px;background:#0b1733;opacity:.55}
 .bar-val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bar-row{padding:16px 0 6px}
+.bar-prev b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:#33415c;white-space:nowrap;padding-bottom:1px}
+.years{display:flex;gap:8px;flex-wrap:wrap}
+.years button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer}
+.years button[aria-pressed=true]{background:#fff;color:#0b1733;border-color:#fff}
+.years button:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+[hidden]{display:none!important}
 .cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:160px;margin-top:20px}
 .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}
 .col i{display:block;width:100%;max-width:36px;background:#1747d6;border-radius:4px 4px 0 0;min-height:2px}
@@ -69,9 +77,9 @@ a{color:#1747d6}a:hover{color:#0f2f99}
 </a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font-size: 15px; font-weight: 500">
 <a class="nav-link" href="./#features" style="color: #33415c; text-decoration: none">Features</a>
-<a class="nav-link" href="mission-log.html" aria-current="page" style="color: #1747d6; text-decoration: none; font-weight: 600">Mission Log</a>
 <a class="nav-link" href="./#shop" style="color: #33415c; text-decoration: none">Shop</a>
-<a target="_blank" rel="noopener" href="https://apps.apple.com/app/id6830752651" style="background: #1747d6; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 999px; font-weight: 600">Get the app</a>
+<a class="nav-link" href="./#follow" style="color: #33415c; text-decoration: none">Follow</a>
+<a href="mission-log.html" aria-current="page" style="background: #1747d6; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 999px; font-weight: 600">Mission Log</a>
 </nav>
 </header>
 
@@ -82,12 +90,13 @@ a{color:#1747d6}a:hover{color:#0f2f99}
 <p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8fb4ff">Mission Log</p>
 <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(38px, 7vw, 60px); line-height: 1.05; letter-spacing: -0.03em">The Space Race in <span data-year>this year</span></h1>
 <p style="margin: 0; font-size: 17px; color: #b9c5dd" data-updated>Loading the latest data…</p>
+<div class="years" role="group" aria-label="Year" data-years hidden></div>
 </div>
 <div class="ml-tiles">
-<div class="ml-tile"><b data-world>–</b><span>launches worldwide this year</span></div>
-<div class="ml-tile"><b data-people-count>–</b><span>people in space right now</span></div>
-<div class="ml-tile"><b data-crewed-count>–</b><span>crewed launches this year</span></div>
-<div class="ml-tile"><b data-next-short>–</b><span>until the next launch</span></div>
+<div class="ml-tile"><b data-world>–</b><span data-world-label>launches worldwide this year</span></div>
+<div class="ml-tile"><b data-people-count>–</b><span data-people-label>people in space right now</span></div>
+<div class="ml-tile"><b data-crewed-count>–</b><span data-crewed-label>crewed launches this year</span></div>
+<div class="ml-tile"><b data-tile4>–</b><span data-tile4-label>until the next launch</span></div>
 </div>
 </div>
 </section>
@@ -103,7 +112,7 @@ a{color:#1747d6}a:hover{color:#0f2f99}
 </section>
 
 <div class="grid2">
-<section class="ml-card" aria-labelledby="next-h">
+<section class="ml-card" aria-labelledby="next-h" data-next-card>
 <h2 class="ml-h2" id="next-h">Next launch</h2>
 <p class="ml-sub" data-next-name>–</p>
 <div class="cd" data-countdown style="margin-top: 16px" aria-live="off"></div>
@@ -113,7 +122,7 @@ a{color:#1747d6}a:hover{color:#0f2f99}
 </section>
 
 <section class="ml-card" aria-labelledby="people-h">
-<h2 class="ml-h2" id="people-h">In space right now</h2>
+<h2 class="ml-h2" id="people-h" data-people-h>In space right now</h2>
 <p class="ml-sub"><span data-people-count2>–</span> people, by station</p>
 <div data-people></div>
 </section>
@@ -152,7 +161,7 @@ a{color:#1747d6}a:hover{color:#0f2f99}
 </div>
 <script>
 (function () {
-  var DATA_URL = 'https://raw.githubusercontent.com/bwlaw/space-race-2/main/data/mission-log.json';
+  var DATA_BASE = 'https://raw.githubusercontent.com/bwlaw/space-race-2/main/data/';
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
@@ -172,7 +181,21 @@ a{color:#1747d6}a:hover{color:#0f2f99}
     var L = data.launches, year = data.year, now = Date.now();
     $$('[data-year]').forEach(function (n) { n.textContent = year; });
     var upd = new Date(data.updated);
-    $('[data-updated]').textContent = 'Updated ' + timeFmt.format(upd) + ' · Launch Library 2';
+    var fin = !!data.final;
+    $('[data-updated]').textContent = fin ? 'Final numbers: every launch up to 31 December ' + year + ', 24:00 UTC · Launch Library 2' : 'Updated ' + timeFmt.format(upd) + ' · Launch Library 2';
+    $('[data-next-card]').hidden = fin;
+    $('[data-people-label]').textContent = fin ? 'people in space at year end' : 'people in space right now';
+    $('[data-world-label]').textContent = 'launches worldwide ' + (fin ? 'in ' + year : 'this year');
+    $('[data-crewed-label]').textContent = 'crewed launches ' + (fin ? 'in ' + year : 'this year');
+    $('[data-people-h]').textContent = fin ? 'In space at the end of ' + year : 'In space right now';
+    if (fin) {
+      if (timer) clearInterval(timer);
+      var prevW = L.world.prevYear, diff = prevW ? Math.round((L.world.thisYear - prevW) / prevW * 100) : null;
+      $('[data-tile4]').textContent = diff == null ? '–' : (diff > 0 ? '+' : '') + diff + '%';
+      $('[data-tile4-label]').textContent = 'launches compared with ' + (year - 1);
+    } else {
+      $('[data-tile4-label]').textContent = 'until the next launch';
+    }
     $('[data-world]').textContent = L.world.thisYear;
     $('[data-people-count]').textContent = data.people.length;
     $('[data-people-count2]').textContent = data.people.length;
@@ -189,7 +212,7 @@ a{color:#1747d6}a:hover{color:#0f2f99}
       row.appendChild(el('span', 'bar-name', r.c));
       var track = el('div', 'bar-track');
       var fill = el('div', 'bar-fill'); fill.style.width = (r.n / max * 100) + '%'; track.appendChild(fill);
-      if (r.p) { var prev = el('div', 'bar-prev'); prev.style.left = 'calc(' + (r.p / max * 100) + '% - 1px)'; track.appendChild(prev); }
+      if (r.p) { var prev = el('div', 'bar-prev'); prev.style.left = 'calc(' + (r.p / max * 100) + '% - 1px)'; prev.appendChild(el('b', null, r.p)); track.appendChild(prev); }
       row.appendChild(track);
       row.appendChild(el('span', 'bar-val', r.n));
       bars.appendChild(row);
@@ -197,7 +220,7 @@ a{color:#1747d6}a:hover{color:#0f2f99}
 
     // Columns: launches worldwide per month this year.
     var cols = $('[data-cols]'); cols.textContent = '';
-    var thisMonth = new Date().getUTCFullYear() === year ? new Date().getUTCMonth() : 11;
+    var thisMonth = !fin && new Date().getUTCFullYear() === year ? new Date().getUTCMonth() : 11;
     var mmax = Math.max.apply(null, L.worldMonths.concat([1]));
     L.worldMonths.forEach(function (n, i) {
       var future = i > thisMonth;
@@ -214,7 +237,8 @@ a{color:#1747d6}a:hover{color:#0f2f99}
     var upcoming = data.upcoming.filter(function (u) { return Date.parse(u.net) > now - 30 * 60000; });
     var next = upcoming[0];
     var list = $('[data-upcoming]'); list.textContent = '';
-    if (next) {
+    if (fin) {
+    } else if (next) {
       $('[data-next-name]').textContent = next.rocket + ' · ' + next.mission + (next.country ? ' · ' + next.country : '') + ' — ' + timeFmt.format(new Date(next.net));
       startCountdown(Date.parse(next.net));
       upcoming.slice(1, 6).forEach(function (u) {
@@ -230,7 +254,7 @@ a{color:#1747d6}a:hover{color:#0f2f99}
       });
     } else {
       $('[data-next-name]').textContent = 'No upcoming launch in the latest data.';
-      $('[data-next-short]').textContent = '–';
+      $('[data-tile4]').textContent = '–';
     }
 
     // People in space, grouped by station.
@@ -257,7 +281,7 @@ a{color:#1747d6}a:hover{color:#0f2f99}
         var li = el('li'); li.appendChild(el('span', null, m.name)); li.appendChild(el('strong', null, m.country)); ms.appendChild(li);
       });
     } else {
-      ms.appendChild(el('li', 'muted', 'No new first from the race list yet this year.'));
+      ms.appendChild(el('li', 'muted', fin ? 'No new first from the race list in ' + year + '.' : 'No new first from the race list yet this year.'));
     }
     var cr = $('[data-crewed]'); cr.textContent = '';
     if (data.crewed.length) {
@@ -269,7 +293,7 @@ a{color:#1747d6}a:hover{color:#0f2f99}
         li.appendChild(t); cr.appendChild(li);
       });
     } else {
-      cr.appendChild(el('li', 'muted', 'No crewed launch yet this year.'));
+      cr.appendChild(el('li', 'muted', fin ? 'No crewed launch in ' + year + '.' : 'No crewed launch yet this year.'));
     }
   }
 
@@ -278,7 +302,7 @@ a{color:#1747d6}a:hover{color:#0f2f99}
     var box = $('[data-countdown]');
     function tick() {
       var ms = t - Date.now();
-      $('[data-next-short]').textContent = short(ms);
+      $('[data-tile4]').textContent = short(ms);
       var s = Math.max(0, Math.floor(ms / 1000));
       var parts = [[Math.floor(s / 86400), 'days'], [Math.floor(s % 86400 / 3600), 'hrs'], [Math.floor(s % 3600 / 60), 'min'], [s % 60, 'sec']];
       box.textContent = '';
@@ -289,10 +313,34 @@ a{color:#1747d6}a:hover{color:#0f2f99}
     timer = setInterval(tick, 1000);
   }
 
-  fetch(DATA_URL, { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(render)
-    .catch(function () { $('[data-updated]').textContent = 'The live data could not be loaded right now. Please try again later.'; });
+  var years = [], cache = {};
+  function fail() { $('[data-updated]').textContent = 'The live data could not be loaded right now. Please try again later.'; }
+  function getJson(name) {
+    return fetch(DATA_BASE + name, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function show(year) {
+    $$('.years button').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.y) === year)); });
+    var load = cache[year] || (cache[year] = getJson('mission-log-' + year + '.json'));
+    load.then(render).catch(fail);
+  }
+  function pick() {
+    var h = Number(location.hash.slice(1));
+    return years.some(function (y) { return y.year === h; }) ? h : years[years.length - 1].year;
+  }
+  getJson('mission-log-years.json').then(function (idx) {
+    years = (idx.years || []).slice().sort(function (a, b) { return a.year - b.year; });
+    if (!years.length) throw new Error('no years');
+    var box = $('[data-years]'); box.textContent = '';
+    box.hidden = years.length < 2;
+    years.forEach(function (y) {
+      var b = el('button', null, y.year);
+      b.type = 'button'; b.dataset.y = y.year;
+      b.addEventListener('click', function () { location.hash = String(y.year); });
+      box.appendChild(b);
+    });
+    show(pick());
+    addEventListener('hashchange', function () { show(pick()); });
+  }).catch(fail);
 })();
 </script>
 </body>
