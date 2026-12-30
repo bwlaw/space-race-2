@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race Stats – The Space Race, live | Space Race 2.0</title>
+<meta name="description" content="The Space Race, live: launches per country this year, the next launch countdown, who is in space right now and the milestones of the year.">
+<meta name="apple-itunes-app" content="app-id=6830752651">
+<meta property="og:title" content="Race Stats – The Space Race, live">
+<meta property="og:description" content="The Space Race, live: launches per country this year, the next launch countdown, who is in space right now and the milestones of the year.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://spacerace2.ch/home-launch-screen.webp">
+<link rel="canonical" href="https://spacerace2.ch/race-stats.html">
+<meta property="og:url" content="https://spacerace2.ch/race-stats.html">
+<link rel="icon" href="home-logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+@media (max-width: 780px){.nav-link{display:none}}
+@media (max-width: 640px){.nav-link{display:none}.stores{flex-wrap:nowrap !important;gap:10px !important}.store{flex:1 1 0;min-width:0;padding:10px 12px !important;gap:8px !important;white-space:nowrap}.store svg{width:20px;height:20px;flex:none}.store-small{font-size:10.5px !important}.store-big{font-size:clamp(14px,4.3vw,17px) !important}}
+@media (max-width: 380px){header>a{gap:8px !important}header>a span{font-size:17px !important}header nav a{padding:10px 14px !important;font-size:14px}}
+@media (max-width: 340px){header{gap:8px !important;padding-left:12px !important;padding-right:12px !important}header>a svg{width:32px;height:32px}header>a span{font-size:16px !important}header nav a{padding:10px 12px !important}}
+a{color:#1747d6}a:hover{color:#0f2f99}
+
+.ml-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px}
+@media (max-width:640px){.ml-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ml-tile{padding:16px}}
+.ml-tile{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.ml-tile b{font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(30px,5vw,40px);font-weight:800;letter-spacing:-0.02em;color:#fff;font-variant-numeric:tabular-nums}
+.ml-tile span{font-size:14px;color:#b9c5dd}
+.ml-card{background:#fff;border:1px solid #e3eaf7;border-radius:24px;padding:clamp(20px,4vw,32px);box-sizing:border-box}
+.ml-h2{margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(24px,4.5vw,32px);letter-spacing:-0.02em}
+.ml-sub{margin:6px 0 0;font-size:15px;color:#5a6782}
+.bar-row{display:grid;grid-template-columns:72px minmax(0,1fr) 48px;align-items:center;gap:12px;padding:8px 0}
+.bar-name{font-weight:600;font-size:15px}
+.bar-track{position:relative;height:14px}
+.bar-fill{position:absolute;left:0;top:0;bottom:0;background:#1747d6;border-radius:0 4px 4px 0}
+.bar-prev{position:absolute;top:-4px;bottom:-4px;width:2px;background:#0b1733;opacity:.55}
+.bar-val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bar-row{padding:16px 0 6px}
+.bar-prev b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:#33415c;white-space:nowrap;padding-bottom:1px}
+.years{display:flex;gap:8px;flex-wrap:wrap}
+.years button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer}
+.years button[aria-pressed=true]{background:#fff;color:#0b1733;border-color:#fff}
+.years button:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+[hidden]{display:none!important}
+.cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:160px;margin-top:20px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}
+.col i{display:block;width:100%;max-width:36px;background:#1747d6;border-radius:4px 4px 0 0;min-height:2px}
+.col.future i{background:#e3eaf7}
+.col small{font-size:11px;color:#5a6782}
+.col small .s{display:none}
+@media (max-width:420px){.cols{gap:3px}.col small .l{display:none}.col small .s{display:inline}.col em{font-size:9.5px}}
+.col em{font-style:normal;font-size:11px;font-weight:700;color:#0b1733;font-variant-numeric:tabular-nums}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:360px}
+.cd div{background:#0b1733;color:#fff;border-radius:14px;padding:10px 4px;text-align:center}
+.cd b{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-variant-numeric:tabular-nums}
+.cd small{font-size:12px;color:#b9c5dd}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #eef2f9;font-size:15px}
+.list li:first-child{border-top:0}
+.list .when,.list .meta{flex:none;text-align:right}
+@media (max-width:640px){.list:not(.tl) li{flex-direction:column;gap:2px}.list .when{order:-1;text-align:left;font-size:14px;font-weight:600;color:#1747d6}.list .meta{text-align:left;font-size:14px}}
+.muted{color:#5a6782}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#e3ecff;color:#1747d6;margin-left:6px;vertical-align:1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.station h3{margin:16px 0 4px;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif}
+.tl li{justify-content:flex-start}
+.tl time{flex:none;width:64px;color:#5a6782;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif; color: #0b1733; background: #ffffff; min-height: 100vh">
+
+<header style="max-width: 1200px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 32px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="./" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #0b1733">
+<svg width="40" height="40" viewBox="0 0 200 200" aria-hidden="true"><g transform="translate(100 100) scale(0.84) translate(-100 -98.5)"><circle cx="100" cy="106" r="76" fill="#EEF4FC" stroke="#5B9BE0" stroke-width="6"></circle><path transform="translate(100 12) scale(1.3) translate(-100 -45)" d="M100 45 C114 67 118 99 117 127 L127 155 L117 150 L83 150 L73 155 L83 127 C82 99 86 67 100 45 Z" fill="#1B5FA5"></path></g></svg>
+<span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.01em">Space Race 2.0</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font-size: 15px; font-weight: 500">
+<a class="nav-link" href="./#features" style="color: #33415c; text-decoration: none">Features</a>
+<a class="nav-link" href="./#shop" style="color: #33415c; text-decoration: none">Shop</a>
+<a class="nav-link" href="./#follow" style="color: #33415c; text-decoration: none">Follow</a>
+<a href="race-stats.html" aria-current="page" style="background: #1747d6; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 999px; font-weight: 600">Race Stats</a>
+</nav>
+</header>
+
+<main>
+<section style="background: #0b1733; color: #ffffff; padding: clamp(40px, 7vw, 72px) clamp(20px, 4vw, 32px)">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8fb4ff">Race Stats</p>
+<h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(38px, 7vw, 60px); line-height: 1.05; letter-spacing: -0.03em">The Space Race in <span data-year>this year</span></h1>
+<p style="margin: 0; font-size: 17px; color: #b9c5dd" data-updated>Loading the latest data…</p>
+<div class="years" role="group" aria-label="Year" data-years hidden></div>
+</div>
+<div class="ml-tiles">
+<div class="ml-tile"><b data-world>–</b><span data-world-label>launches worldwide this year</span></div>
+<div class="ml-tile"><b data-people-count>–</b><span data-people-label>people in space right now</span></div>
+<div class="ml-tile"><b data-crewed-count>–</b><span data-crewed-label>crewed launches this year</span></div>
+<div class="ml-tile"><b data-tile4>–</b><span data-tile4-label>until the next launch</span></div>
+</div>
+</div>
+</section>
+
+<div style="max-width: 1200px; margin: 0 auto; padding: clamp(32px, 6vw, 56px) clamp(20px, 4vw, 32px) clamp(56px, 8vw, 96px); display: flex; flex-direction: column; gap: 20px">
+
+<section class="ml-card" aria-labelledby="race-h">
+<h2 class="ml-h2" id="race-h">Launches per country</h2>
+<p class="ml-sub">Launches with a known result in <span data-year>this year</span>. The dark line marks last year’s total.</p>
+<div data-bars style="margin-top: 16px"></div>
+<h3 style="margin: 28px 0 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px">Launches worldwide per month</h3>
+<div class="cols" data-cols role="img" aria-label="Launches worldwide per month"></div>
+</section>
+
+<div class="grid2">
+<section class="ml-card" aria-labelledby="next-h" data-next-card>
+<h2 class="ml-h2" id="next-h">Next launch</h2>
+<p class="ml-sub" data-next-name>–</p>
+<div class="cd" data-countdown style="margin-top: 16px" aria-live="off"></div>
+<h3 style="margin: 28px 0 4px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px">Coming up</h3>
+<ul class="list" data-upcoming></ul>
+<p class="muted" style="margin: 12px 0 0; font-size: 13px">Launch times often change. Shown in your time zone.</p>
+</section>
+
+<section class="ml-card" aria-labelledby="people-h">
+<h2 class="ml-h2" id="people-h" data-people-h>In space right now</h2>
+<p class="ml-sub"><span data-people-count2>–</span> people, by station</p>
+<div data-people></div>
+</section>
+</div>
+
+<section class="ml-card" aria-labelledby="ms-h">
+<h2 class="ml-h2" id="ms-h">Milestones of <span data-year>this year</span></h2>
+<div class="grid2" style="margin-top: 12px">
+<div>
+<h3 style="margin: 8px 0 4px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px">Firsts reached</h3>
+<ul class="list" data-milestones></ul>
+</div>
+<div>
+<h3 style="margin: 8px 0 4px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px">Crewed launches</h3>
+<ul class="list tl" data-crewed></ul>
+</div>
+</div>
+</section>
+
+<p class="muted" style="margin: 0; font-size: 13px">Data: <a href="https://thespacedevs.com/llapi" target="_blank" rel="noopener" style="color: #5a6782">Launch Library 2 by The Space Devs</a>, updated every few hours. Countries as in the app: launches are counted by the country of the launch site. Follow it all live in <a href="https://apps.apple.com/app/id6830752651" target="_blank" rel="noopener">Space Race 2.0</a>.</p>
+</div>
+</main>
+
+<footer style="border-top: 1px solid #e3eaf7; padding: 32px">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: #5a6782">
+<span>© 2026 Space Race 2.0</span>
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<a href="race-stats.html" style="color: #5a6782">Race Stats</a>
+<a target="_blank" rel="noopener" href="privacy.html" style="color: #5a6782">Privacy</a>
+<a target="_blank" rel="noopener" href="https://github.com/bwlaw/space-race-2/issues" style="color: #5a6782">Support</a>
+<a href="mailto:crew@spacerace2.ch" style="color: #5a6782">Contact</a>
+</div>
+</div>
+</footer>
+
+</div>
+<script>
+(function () {
+  var DATA_BASE = 'https://raw.githubusercontent.com/bwlaw/space-race-2/main/data/';
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var dateFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
+  var timeFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  function short(ms) {
+    if (ms <= 0) return 'now';
+    var h = Math.floor(ms / 3600000), d = Math.floor(h / 24);
+    if (d >= 2) return d + ' days';
+    if (h >= 1) return h + ' h';
+    return Math.max(1, Math.floor(ms / 60000)) + ' min';
+  }
+
+  function render(data) {
+    var L = data.launches, year = data.year, now = Date.now();
+    $$('[data-year]').forEach(function (n) { n.textContent = year; });
+    var upd = new Date(data.updated);
+    var fin = !!data.final;
+    $('[data-updated]').textContent = fin ? 'Final numbers: every launch up to 31 December ' + year + ', 24:00 UTC · Launch Library 2' : 'Updated ' + timeFmt.format(upd) + ' · Launch Library 2';
+    $('[data-next-card]').hidden = fin;
+    $('[data-people-label]').textContent = fin ? 'people in space at year end' : 'people in space right now';
+    $('[data-world-label]').textContent = 'launches worldwide ' + (fin ? 'in ' + year : 'this year');
+    $('[data-crewed-label]').textContent = 'crewed launches ' + (fin ? 'in ' + year : 'this year');
+    $('[data-people-h]').textContent = fin ? 'In space at the end of ' + year : 'In space right now';
+    if (fin) {
+      if (timer) clearInterval(timer);
+      var prevW = L.world.prevYear, diff = prevW ? Math.round((L.world.thisYear - prevW) / prevW * 100) : null;
+      $('[data-tile4]').textContent = diff == null ? '–' : (diff > 0 ? '+' : '') + diff + '%';
+      $('[data-tile4-label]').textContent = 'launches compared with ' + (year - 1);
+    } else {
+      $('[data-tile4-label]').textContent = 'until the next launch';
+    }
+    $('[data-world]').textContent = L.world.thisYear;
+    $('[data-people-count]').textContent = data.people.length;
+    $('[data-people-count2]').textContent = data.people.length;
+    $('[data-crewed-count]').textContent = data.crewed.length;
+
+    // Bars: this year per country, last year as a marker.
+    var rows = data.countries.map(function (c) { return { c: c, n: L.thisYear[c] || 0, p: L.prevYear[c] || 0 }; })
+      .sort(function (a, b) { return b.n - a.n || b.p - a.p; });
+    var max = Math.max.apply(null, rows.map(function (r) { return Math.max(r.n, r.p); }).concat([1]));
+    var bars = $('[data-bars]'); bars.textContent = '';
+    rows.forEach(function (r) {
+      var row = el('div', 'bar-row');
+      row.title = r.c + ': ' + r.n + ' launches in ' + year + ' (' + (year - 1) + ': ' + r.p + ')';
+      row.appendChild(el('span', 'bar-name', r.c));
+      var track = el('div', 'bar-track');
+      var fill = el('div', 'bar-fill'); fill.style.width = (r.n / max * 100) + '%'; track.appendChild(fill);
+      if (r.p) { var prev = el('div', 'bar-prev'); prev.style.left = 'calc(' + (r.p / max * 100) + '% - 1px)'; prev.appendChild(el('b', null, r.p)); track.appendChild(prev); }
+      row.appendChild(track);
+      row.appendChild(el('span', 'bar-val', r.n));
+      bars.appendChild(row);
+    });
+
+    // Columns: launches worldwide per month this year.
+    var cols = $('[data-cols]'); cols.textContent = '';
+    var thisMonth = !fin && new Date().getUTCFullYear() === year ? new Date().getUTCMonth() : 11;
+    var mmax = Math.max.apply(null, L.worldMonths.concat([1]));
+    L.worldMonths.forEach(function (n, i) {
+      var future = i > thisMonth;
+      var col = el('div', 'col' + (future ? ' future' : ''));
+      col.title = MONTHS[i] + ' ' + year + ': ' + (future ? 'still to come' : n + ' launches' + (i === thisMonth ? ' so far' : ''));
+      col.appendChild(el('em', null, future ? '' : n));
+      var bar = el('i'); bar.style.height = future ? '4px' : Math.max(2, n / mmax * 110) + 'px'; col.appendChild(bar);
+      var lab = el('small'); lab.appendChild(el('span', 'l', MONTHS[i])); lab.appendChild(el('span', 's', MONTHS[i].charAt(0))); col.appendChild(lab);
+      cols.appendChild(col);
+    });
+    cols.setAttribute('aria-label', 'Launches worldwide per month in ' + year + ': ' + L.worldMonths.slice(0, thisMonth + 1).map(function (n, i) { return MONTHS[i] + ' ' + n; }).join(', '));
+
+    // Next launch and upcoming list.
+    var upcoming = data.upcoming.filter(function (u) { return Date.parse(u.net) > now - 30 * 60000; });
+    var next = upcoming[0];
+    var list = $('[data-upcoming]'); list.textContent = '';
+    if (fin) {
+    } else if (next) {
+      $('[data-next-name]').textContent = next.rocket + ' · ' + next.mission + (next.country ? ' · ' + next.country : '') + ' — ' + timeFmt.format(new Date(next.net));
+      startCountdown(Date.parse(next.net));
+      upcoming.slice(1, 6).forEach(function (u) {
+        var li = el('li');
+        var left = el('span'); left.appendChild(el('strong', null, u.rocket));
+        left.appendChild(document.createTextNode(' · ' + u.mission));
+        if (u.crewed) left.appendChild(el('span', 'pill', 'Crewed'));
+        left.appendChild(el('br'));
+        left.appendChild(el('span', 'muted', [u.country || 'Other', u.site].filter(Boolean).join(' · ')));
+        li.appendChild(left);
+        li.appendChild(el('span', 'muted when', timeFmt.format(new Date(u.net))));
+        list.appendChild(li);
+      });
+    } else {
+      $('[data-next-name]').textContent = 'No upcoming launch in the latest data.';
+      $('[data-tile4]').textContent = '–';
+    }
+
+    // People in space, grouped by station.
+    var people = $('[data-people]'); people.textContent = '';
+    ['ISS', 'Tiangong', 'Other'].forEach(function (st) {
+      var group = data.people.filter(function (p) { return p.station === st; });
+      if (!group.length) return;
+      var box = el('div', 'station');
+      box.appendChild(el('h3', null, (st === 'ISS' ? 'International Space Station' : st === 'Tiangong' ? 'Tiangong' : 'Other spacecraft') + ' (' + group.length + ')'));
+      var ul = el('ul', 'list');
+      group.forEach(function (p) {
+        var li = el('li');
+        li.appendChild(el('span', null, p.name));
+        li.appendChild(el('span', 'muted meta', [p.nationality, p.agency].filter(Boolean).join(' · ')));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul); people.appendChild(box);
+    });
+
+    // Milestones and crewed launches.
+    var ms = $('[data-milestones]'); ms.textContent = '';
+    if (data.milestones.length) {
+      data.milestones.forEach(function (m) {
+        var li = el('li'); li.appendChild(el('span', null, m.name)); li.appendChild(el('strong', null, m.country)); ms.appendChild(li);
+      });
+    } else {
+      ms.appendChild(el('li', 'muted', fin ? 'No new first from the race list in ' + year + '.' : 'No new first from the race list yet this year.'));
+    }
+    var cr = $('[data-crewed]'); cr.textContent = '';
+    if (data.crewed.length) {
+      data.crewed.slice().reverse().forEach(function (c) {
+        var li = el('li');
+        li.appendChild(el('time', null, dateFmt.format(new Date(c.net))));
+        var t = el('span'); t.appendChild(el('strong', null, c.mission));
+        t.appendChild(document.createTextNode(' · ' + c.rocket + (c.country ? ' · ' + c.country : '')));
+        li.appendChild(t); cr.appendChild(li);
+      });
+    } else {
+      cr.appendChild(el('li', 'muted', fin ? 'No crewed launch in ' + year + '.' : 'No crewed launch yet this year.'));
+    }
+  }
+
+  var timer = null;
+  function startCountdown(t) {
+    var box = $('[data-countdown]');
+    function tick() {
+      var ms = t - Date.now();
+      $('[data-tile4]').textContent = short(ms);
+      var s = Math.max(0, Math.floor(ms / 1000));
+      var parts = [[Math.floor(s / 86400), 'days'], [Math.floor(s % 86400 / 3600), 'hrs'], [Math.floor(s % 3600 / 60), 'min'], [s % 60, 'sec']];
+      box.textContent = '';
+      parts.forEach(function (p) { var d = el('div'); d.appendChild(el('b', null, String(p[0]).padStart(2, '0'))); d.appendChild(el('small', null, p[1])); box.appendChild(d); });
+    }
+    tick();
+    if (timer) clearInterval(timer);
+    timer = setInterval(tick, 1000);
+  }
+
+  var years = [], cache = {};
+  function fail() { $('[data-updated]').textContent = 'The live data could not be loaded right now. Please try again later.'; }
+  function getJson(name) {
+    return fetch(DATA_BASE + name, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function show(year) {
+    $$('.years button').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.y) === year)); });
+    var load = cache[year] || (cache[year] = getJson('mission-log-' + year + '.json'));
+    load.then(render).catch(fail);
+  }
+  function pick() {
+    var h = Number(location.hash.slice(1));
+    return years.some(function (y) { return y.year === h; }) ? h : years[years.length - 1].year;
+  }
+  getJson('mission-log-years.json').then(function (idx) {
+    years = (idx.years || []).slice().sort(function (a, b) { return a.year - b.year; });
+    if (!years.length) throw new Error('no years');
+    var box = $('[data-years]'); box.textContent = '';
+    box.hidden = years.length < 2;
+    years.forEach(function (y) {
+      var b = el('button', null, y.year);
+      b.type = 'button'; b.dataset.y = y.year;
+      b.addEventListener('click', function () { location.hash = String(y.year); });
+      box.appendChild(b);
+    });
+    show(pick());
+    addEventListener('hashchange', function () { show(pick()); });
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>
