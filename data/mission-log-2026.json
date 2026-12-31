@@ -8,7 +8,7 @@
   "India",
   "Japan"
  ],
- "updated": "2026-12-30T18:12:57.619Z",
+ "updated": "2026-12-31T00:00:53.080Z",
  "year": 2026,
  "final": false,
  "launches": {
@@ -174,21 +174,21 @@
  "milestones": [],
  "upcoming": [
   {
-   "net": "2027-01-04T00:11:00Z",
-   "rocket": "Falcon 9",
-   "mission": "USSF-494",
-   "site": "Vandenberg SFB",
-   "country": "USA",
-   "status": "Go",
-   "crewed": false
-  },
-  {
    "net": "2027-01-07T23:49:00Z",
    "rocket": "Falcon 9",
    "mission": "Amazon Leo (LF-05)",
    "site": "Cape Canaveral SFS",
    "country": "USA",
    "status": "TBC",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-08T23:02:00Z",
+   "rocket": "Falcon 9",
+   "mission": "USSF-494",
+   "site": "Vandenberg SFB",
+   "country": "USA",
+   "status": "Go",
    "crewed": false
   },
   {
