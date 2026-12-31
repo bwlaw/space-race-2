@@ -8,7 +8,7 @@
   "India",
   "Japan"
  ],
- "updated": "2026-12-31T17:30:49.039Z",
+ "updated": "2026-12-31T23:53:36.422Z",
  "year": 2026,
  "final": false,
  "launches": {
@@ -174,12 +174,12 @@
  "milestones": [],
  "upcoming": [
   {
-   "net": "2027-01-07T23:49:00Z",
+   "net": "2027-01-07T23:59:00Z",
    "rocket": "Falcon 9",
    "mission": "Amazon Leo (LF-05)",
    "site": "Cape Canaveral SFS",
    "country": "USA",
-   "status": "TBC",
+   "status": "Go",
    "crewed": false
   },
   {
