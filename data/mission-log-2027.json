@@ -1,0 +1,313 @@
+{
+ "source": "Launch Library 2 by The Space Devs",
+ "countries": [
+  "USA",
+  "China",
+  "Russia",
+  "Europe",
+  "India",
+  "Japan"
+ ],
+ "updated": "2027-01-01T07:38:20.857Z",
+ "year": 2027,
+ "final": false,
+ "launches": {
+  "thisYear": {
+   "USA": 0,
+   "China": 0,
+   "Russia": 0,
+   "Europe": 0,
+   "India": 0,
+   "Japan": 0
+  },
+  "prevYear": {
+   "USA": 157,
+   "China": 99,
+   "Russia": 20,
+   "Europe": 9,
+   "India": 4,
+   "Japan": 4
+  },
+  "world": {
+   "thisYear": 0,
+   "prevYear": 317
+  },
+  "months": {
+   "USA": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "China": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "Russia": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "Europe": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "India": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "Japan": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "worldMonths": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "crewed": [],
+ "milestones": [],
+ "upcoming": [
+  {
+   "net": "2027-01-07T23:59:00Z",
+   "rocket": "Falcon 9",
+   "mission": "Amazon Leo (LF-05)",
+   "site": "Cape Canaveral SFS",
+   "country": "USA",
+   "status": "Go",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-08T23:02:00Z",
+   "rocket": "Falcon 9",
+   "mission": "USSF-494",
+   "site": "Vandenberg SFB",
+   "country": "USA",
+   "status": "Go",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-10T02:45:00Z",
+   "rocket": "Falcon 9",
+   "mission": "USSF-xxx (\"R-10\")",
+   "site": "Vandenberg SFB",
+   "country": "USA",
+   "status": "TBC",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-10T23:00:00Z",
+   "rocket": "H3-30",
+   "mission": "IGS Optical Time Diversification 1",
+   "site": "Tanegashima Space Center",
+   "country": "Japan",
+   "status": "Go",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-12T18:20:00Z",
+   "rocket": "Falcon 9",
+   "mission": "NROL-159",
+   "site": "Vandenberg SFB",
+   "country": "USA",
+   "status": "Go",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-16T14:00:00Z",
+   "rocket": "Long March 12",
+   "mission": "SatNet LEO Group",
+   "site": "Wenchang Space Launch Site",
+   "country": "China",
+   "status": "TBC",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-19T19:35:00Z",
+   "rocket": "Atlas V N22",
+   "mission": "Starliner-1",
+   "site": "Cape Canaveral SFS",
+   "country": "USA",
+   "status": "Go",
+   "crewed": true
+  },
+  {
+   "net": "2027-01-22T06:00:00Z",
+   "rocket": "KAIROS",
+   "mission": "JSDF SDA Demonstration satellite",
+   "site": "Spaceport Kii",
+   "country": "Japan",
+   "status": "Go",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-29T00:00:00Z",
+   "rocket": "Electron",
+   "mission": "Aspera",
+   "site": "Rocket Lab Launch Complex 1",
+   "country": null,
+   "status": "TBD",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-31T00:00:00Z",
+   "rocket": "Ariane 62",
+   "mission": "Metop-SG B1",
+   "site": "Guiana Space Centre",
+   "country": "Europe",
+   "status": "TBD",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-31T00:00:00Z",
+   "rocket": "Falcon 9",
+   "mission": "Amazon Leo (LF-06)",
+   "site": "Cape Canaveral SFS",
+   "country": "USA",
+   "status": "TBD",
+   "crewed": false
+  },
+  {
+   "net": "2027-01-31T00:00:00Z",
+   "rocket": "Falcon 9",
+   "mission": "NROL-195",
+   "site": "Vandenberg SFB",
+   "country": "USA",
+   "status": "TBD",
+   "crewed": false
+  }
+ ],
+ "people": [
+  {
+   "name": "Pyotr Dubrov",
+   "station": "ISS",
+   "country": "Russia",
+   "nationality": "Russia",
+   "agency": "RFSA"
+  },
+  {
+   "name": "Anil Menon",
+   "station": "ISS",
+   "country": "USA",
+   "nationality": "United States of America",
+   "agency": "NASA"
+  },
+  {
+   "name": "Joshua Kutryk",
+   "station": "ISS",
+   "country": null,
+   "nationality": "Canada",
+   "agency": "CSA"
+  },
+  {
+   "name": "Luke Delaney",
+   "station": "ISS",
+   "country": "USA",
+   "nationality": "United States of America",
+   "agency": "NASA"
+  },
+  {
+   "name": "Sergey Teteryatnikov",
+   "station": "ISS",
+   "country": "Russia",
+   "nationality": "Russia",
+   "agency": "RFSA"
+  },
+  {
+   "name": "Anna Kikina",
+   "station": "ISS",
+   "country": "Russia",
+   "nationality": "Russia",
+   "agency": "RFSA"
+  },
+  {
+   "name": "Jessica Watkins",
+   "station": "ISS",
+   "country": "USA",
+   "nationality": "United States of America",
+   "agency": "NASA"
+  },
+  {
+   "name": "Tang Hongbo",
+   "station": "Tiangong",
+   "country": "China",
+   "nationality": "China",
+   "agency": "CNSA"
+  },
+  {
+   "name": "Wu Yi",
+   "station": "Tiangong",
+   "country": "China",
+   "nationality": "China",
+   "agency": "CNSA"
+  }
+ ]
+}
