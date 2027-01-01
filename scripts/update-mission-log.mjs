@@ -110,6 +110,15 @@ function addInSpace(people, astronauts) {
   return people.map(({ id, ...p }) => p);
 }
 
+// People in space at the end of last year: last year's final list, completed with everyone in space now
+// as long as no crewed launch has happened this year (so they were all aboard on 31 December too).
+function yearEndPeople(oldPeople, nowPeople, crewedRaw, year) {
+  const crewedThisYear = crewedRaw.some((l) => Date.parse(l.net) >= Date.UTC(year, 0, 1));
+  if (crewedThisYear) return oldPeople;
+  const names = new Set(oldPeople.map((p) => p.name));
+  return [...oldPeople, ...nowPeople.filter((p) => !names.has(p.name))];
+}
+
 async function readJson(path, fallback) {
   try {
     return JSON.parse(await readFile(path, 'utf8'));
@@ -212,8 +221,8 @@ async function main() {
       ...yearSummary(prev, launches, crewedRaw),
       milestones: await milestonesOf(prev),
       upcoming: [],
-      people: old.people ?? [],
-      peopleAsOf: old.updated ?? null,
+      people: yearEndPeople(old.people ?? [], people, crewedRaw, year),
+      peopleAsOf: (old.final ? old.peopleAsOf : old.updated) ?? null,
     };
     await writeFile(`data/mission-log-${prev}.json`, `${JSON.stringify(final, null, 1)}\n`);
     mark(prev, true);
