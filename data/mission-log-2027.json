@@ -8,7 +8,7 @@
   "India",
   "Japan"
  ],
- "updated": "2027-01-01T07:38:20.857Z",
+ "updated": "2027-01-01T09:50:05.492Z",
  "year": 2027,
  "final": false,
  "launches": {
@@ -304,6 +304,13 @@
   },
   {
    "name": "Wu Yi",
+   "station": "Tiangong",
+   "country": "China",
+   "nationality": "China",
+   "agency": "CNSA"
+  },
+  {
+   "name": "Zhu Yangzhu",
    "station": "Tiangong",
    "country": "China",
    "nationality": "China",
