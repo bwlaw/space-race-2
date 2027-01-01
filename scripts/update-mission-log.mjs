@@ -83,10 +83,31 @@ function parsePeople(results) {
       if (!a || a.in_space === false || seen.has(a.id)) continue;
       seen.add(a.id);
       const nat = a.nationality?.[0];
-      out.push({ name: a.name, station, country: countryFromCode(nat?.alpha_3_code), nationality: nat?.name ?? '', agency: a.agency?.abbrev ?? '' });
+      out.push({ id: a.id, name: a.name, station, country: countryFromCode(nat?.alpha_3_code), nationality: nat?.name ?? '', agency: a.agency?.abbrev ?? '' });
     }
   }
   return out;
+}
+
+// Station of someone in space, from the spacecraft of their latest flight (same rule as the app).
+function stationFromFlights(a) {
+  const latest = [...(a.flights ?? [])].sort((x, y) => Date.parse(y.net ?? '') - Date.parse(x.net ?? ''))[0]?.name ?? '';
+  if (/shenzhou|mengzhou/i.test(latest)) return 'Tiangong';
+  if (/soyuz|dragon|crew-\d|starliner|axiom|\bax-\d/i.test(latest)) return 'ISS';
+  const code = a.nationality?.[0]?.alpha_3_code;
+  return code === 'CHN' ? 'Tiangong' : latest ? 'Other' : 'ISS';
+}
+
+// Adds everyone Launch Library 2 marks as in space but who is on no active expedition,
+// such as a crew member who stays aboard after their own crew has gone home.
+function addInSpace(people, astronauts) {
+  const ids = new Set(people.map((p) => p.id));
+  for (const a of astronauts) {
+    if (!a || ids.has(a.id)) continue;
+    const nat = a.nationality?.[0];
+    people.push({ id: a.id, name: a.name, station: stationFromFlights(a), country: countryFromCode(nat?.alpha_3_code), nationality: nat?.name ?? '', agency: a.agency?.abbrev ?? '' });
+  }
+  return people.map(({ id, ...p }) => p);
 }
 
 async function readJson(path, fallback) {
@@ -155,7 +176,14 @@ async function main() {
   }));
 
   // 4. Everyone in space right now.
-  const people = parsePeople((await get(`${BASE}/expeditions/?is_active=true&mode=detailed&limit=20`)).results ?? []);
+  const onExpeditions = parsePeople((await get(`${BASE}/expeditions/?is_active=true&mode=detailed&limit=20`)).results ?? []);
+  let inSpace = [];
+  try {
+    inSpace = (await get(`${BASE}/astronauts/?in_space=true&is_human=true&mode=detailed&limit=40`)).results ?? [];
+  } catch (e) {
+    console.log(`Could not read astronauts in space: ${e.message}`);
+  }
+  const people = addInSpace(onExpeditions, inSpace);
 
   await mkdir('data', { recursive: true });
   const base = { source: 'Launch Library 2 by The Space Devs', countries: COUNTRIES };
