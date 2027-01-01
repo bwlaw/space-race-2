@@ -326,7 +326,14 @@ a{color:#1747d6}a:hover{color:#0f2f99}
   }
   function pick() {
     var h = Number(location.hash.slice(1));
-    return years.some(function (y) { return y.year === h; }) ? h : years[years.length - 1].year;
+    if (years.some(function (y) { return y.year === h; })) return h;
+    // In January, open on the finished previous year; from February on the current year.
+    var now = new Date(), last = years[years.length - 1];
+    if (now.getMonth() === 0) {
+      var prev = years.filter(function (y) { return y.final && y.year === now.getFullYear() - 1; })[0];
+      if (prev) return prev.year;
+    }
+    return last.year;
   }
   getJson('mission-log-years.json').then(function (idx) {
     years = (idx.years || []).slice().sort(function (a, b) { return a.year - b.year; });
