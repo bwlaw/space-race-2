@@ -6,6 +6,9 @@ const BASE = 'https://ll.thespacedevs.com/2.3.0';
 export const UPCOMING_URL = `${BASE}/launches/upcoming/?limit=40&mode=detailed&hide_recent_previous=true`;
 export const PREVIOUS_URL = `${BASE}/launches/previous/?limit=40&mode=detailed`;
 export const EXPEDITIONS_URL = `${BASE}/expeditions/?is_active=true&mode=detailed&limit=20`;
+// Everyone Launch Library 2 marks as in space, also people not (or no longer) on an active expedition,
+// such as a crew member who stays aboard after their own crew has gone home.
+export const IN_SPACE_URL = `${BASE}/astronauts/?in_space=true&is_human=true&mode=detailed&limit=40`;
 
 const EUROPE = new Set(['GUF', 'FRA', 'DEU', 'ITA', 'ESP', 'GBR', 'NLD', 'BEL', 'SWE', 'DNK', 'CHE', 'POL', 'HUN', 'CZE', 'AUT', 'NOR', 'PRT', 'FIN', 'IRL', 'GRC', 'ROU', 'LUX', 'EST', 'SVN', 'SVK', 'LTU', 'LVA', 'BGR', 'HRV']);
 
@@ -169,6 +172,46 @@ export function parseExpeditions(raw: unknown): CrewMember[] {
       });
     }
   }
+  return out;
+}
+
+type RawInSpace = NonNullable<RawCrew['astronaut']> & { flights?: { name?: string; net?: string }[] };
+
+/** Station of someone in space, from the spacecraft of their latest flight. */
+function stationFromFlights(a: RawInSpace): CrewMember['station'] {
+  const latest = [...(a.flights ?? [])].sort((x, y) => Date.parse(y.net ?? '') - Date.parse(x.net ?? ''))[0]?.name ?? '';
+  if (/shenzhou|mengzhou/i.test(latest)) return 'Tiangong';
+  if (/soyuz|dragon|crew-\d|starliner|axiom|\bax-\d/i.test(latest)) return 'ISS';
+  const code = a.nationality?.[0]?.alpha_3_code;
+  return code === 'CHN' ? 'Tiangong' : latest ? 'Other' : 'ISS';
+}
+
+/** People in space according to the astronaut list (see IN_SPACE_URL). */
+export function parseInSpace(raw: unknown): CrewMember[] {
+  const results = ((raw as { results?: RawInSpace[] })?.results ?? []);
+  if (!Array.isArray(results)) throw new Error('Bad data');
+  return results.map((a) => {
+    const nat = a.nationality?.[0];
+    return {
+      id: a.id,
+      name: a.name,
+      role: 'Crew member',
+      country: countryFromCode(nat?.alpha_3_code),
+      code: nat?.alpha_3_code ?? '',
+      nationality: nat?.name ?? '',
+      station: stationFromFlights(a),
+      lastFlight: a.last_flight ? Date.parse(a.last_flight) : Date.now(),
+      totalDays: durationDays(a.time_in_space),
+      agency: a.agency?.abbrev ?? '',
+    };
+  });
+}
+
+/** Expedition crews (with their roles), plus anyone else in space that the expeditions miss. */
+export function mergeCrew(expeditions: CrewMember[] | null, inSpace: CrewMember[] | null): CrewMember[] {
+  const out = [...(expeditions ?? [])];
+  const ids = new Set(out.map((p) => p.id));
+  for (const p of inSpace ?? []) if (!ids.has(p.id)) out.push(p);
   return out;
 }
 

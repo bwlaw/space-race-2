@@ -13,7 +13,7 @@ import { C } from '@/constants/theme';
 import type { Country } from '@/data/countries';
 import type { Station } from '@/data/crew';
 import { STATIONS } from '@/data/places';
-import { CREWED_URL, dockedUrl, enRoute, type WorldLaunch, EXPEDITIONS_URL, parseAllLaunches, parseDocked, parseExpeditions, parseLaunches, PREVIOUS_URL, relative, UPCOMING_URL } from '@/lib/ll2';
+import { CREWED_URL, dockedUrl, enRoute, type WorldLaunch, EXPEDITIONS_URL, IN_SPACE_URL, mergeCrew, parseAllLaunches, parseDocked, parseExpeditions, parseInSpace, parseLaunches, PREVIOUS_URL, relative, UPCOMING_URL } from '@/lib/ll2';
 import { HOUR, useRemote } from '@/lib/remote';
 import { dateTime } from '@/lib/time';
 import { fixAt, parseTle, satrecFrom, TLE_URLS } from '@/lib/stations';
@@ -46,6 +46,7 @@ export default function SpaceScreen() {
   const upcomingAll = useRemote('ll2-upcoming-v3', UPCOMING_URL, 30 * 60 * 1000, parseAllLaunches);
 
   const { data, state } = useRemote('ll2-crew', EXPEDITIONS_URL, HOUR, parseExpeditions);
+  const inSpace = useRemote('ll2-in-space', IN_SPACE_URL, HOUR, parseInSpace);
   const [now] = useState(() => Date.now());
   const issTle = useRemote('tle-iss', TLE_URLS.ISS, 6 * HOUR, parseTle, true);
   const tgTle = useRemote('tle-tiangong', TLE_URLS.Tiangong, 6 * HOUR, parseTle, true);
@@ -57,7 +58,7 @@ export default function SpaceScreen() {
   }, []);
   const fix = sat ? fixAt(sat, new Date(tick)) : null;
   const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  const everyone = useMemo(() => data ?? [], [data]);
+  const everyone = useMemo(() => mergeCrew(data ?? null, inSpace.data ?? null), [data, inSpace.data]);
   const crew = everyone.filter((p) => p.station === station).sort((a, b) => a.lastFlight - b.lastFlight || b.totalDays - a.totalDays);
   const count = (s: Station) => everyone.filter((p) => p.station === s).length;
   const tally = useMemo(() => {
